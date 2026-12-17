@@ -78,6 +78,15 @@ def main():
         failed_logs = get_text(logs_result)
 
     unsafe = "Not Ready" in DEPLOYMENT_STATUS or "failure" in run_text.lower() or "cancelled" in run_text.lower()
+    for deployment in DEPLOYMENT_STATUS.split(";"):
+        if "=" not in deployment:
+            continue
+        _, replicas = deployment.rsplit("=", 1)
+        if "/" not in replicas:
+            continue
+        ready, desired = replicas.split("/", 1)
+        if desired and ready != desired:
+            unsafe = True
     safe = not unsafe
 
     report = "\n".join([
