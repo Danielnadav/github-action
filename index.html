@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-17 18:45 UTC from ref <strong>devops</strong> at commit <code>5d548e07abdc</code></div>
+    <div class="meta">Generated 2026-12-17 20:01 UTC from ref <strong>devops</strong> at commit <code>06fdd66dafca</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -35,20 +35,241 @@
     <h2>AI/MCP Deployment Assessment</h2>
     <pre># Deployment assessment
 
-- Run: 50128672137
-- Commit: 5d548e07abdc7ce3dd0a87ad1449816c10c955a8
+- Run: 50144705813
+- Commit: 06fdd66dafcad0437c19ba11a773b7b936db44f2
 - Assessment: NOT SAFE
 - Deployment state: github-mcp-server=1/1;github-runner=1/1;intentional-failure=/1;
 
 ## MCP workflow result
-{&quot;id&quot;:50128672137,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:39,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;5d548e07abdc7ce3dd0a87ad1449816c10c955a8&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Detect 0 over 1 deployments in MCP assessment&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/50128672137&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-17T18:39:37Z&quot;,&quot;updated_at&quot;:&quot;2026-12-17T18:39:42Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-17T18:39:37Z&quot;}
+{&quot;id&quot;:50144705813,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:40,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;06fdd66dafcad0437c19ba11a773b7b936db44f2&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Add pod logs and describe evidence to MCP assessment&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/50144705813&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-17T20:00:03Z&quot;,&quot;updated_at&quot;:&quot;2026-12-17T20:00:11Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-17T20:00:03Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
 
+## Pod evidence
+NAME                                   READY   STATUS         RESTARTS   AGE     IP          NODE                         NOMINATED NODE   READINESS GATES
+github-mcp-server-5c78885547-jzpw6     1/1     Running        0          172m    10.42.0.7   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+github-runner-576f5bf47c-h8bkn         1/1     Running        0          3h57m   10.42.1.4   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+intentional-failure-7ffd694dbc-nttgx   0/1     ErrImagePull   0          83m     10.42.0.9   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+
+## Pod descriptions and recent logs
+
+### Pod: github-mcp-server-5c78885547-jzpw6
+    Port:          8082/TCP (http)
+    Host Port:     0/TCP (http)
+    Args:
+      http
+      --port=8082
+      --toolsets=actions,repos,pull_requests
+    State:          Running
+      Started:      Thu, 17 Dec 2026 19:08:58 +0200
+    Ready:          True
+    Restart Count:  0
+    Liveness:       tcp-socket :http delay=15s timeout=1s period=20s #success=1 #failure=3
+    Readiness:      tcp-socket :http delay=5s timeout=1s period=10s #success=1 #failure=3
+    Environment:
+      GITHUB_PERSONAL_ACCESS_TOKEN:  &lt;set to the key &#x27;token&#x27; in secret &#x27;github-mcp-token&#x27;&gt;  Optional: false
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-7hhpw (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-7hhpw:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              &lt;none&gt;
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:                      &lt;none&gt;
+
+--- recent logs ---
+time=2026-12-17T18:25:42.156Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:25:42.156Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:25:42.160Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:25:42.160Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:25:42.602Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:12.570Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:33:12.570Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:12.571Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:12.577Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:33:12.577Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:12.577Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:12.586Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:33:12.586Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:12.593Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:18.245Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:33:18.245Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:18.247Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:18.251Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:33:18.251Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:18.251Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:18.264Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:33:18.264Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:33:18.710Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:38:55.060Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:38:55.061Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:38:55.061Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:38:55.066Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:38:55.066Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:38:55.067Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:38:55.073Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:38:55.073Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:38:55.529Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:19.274Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:45:19.274Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:19.275Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:19.278Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:45:19.278Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:19.278Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:19.281Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:45:19.281Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:19.701Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:19.706Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:45:19.706Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:20.896Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:20.904Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:45:20.904Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:22.329Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:22.334Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-17T18:45:22.334Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-17T18:45:23.386Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+
+### Pod: github-runner-576f5bf47c-h8bkn
+      Started:      Thu, 17 Dec 2026 18:06:29 +0200
+    Ready:          True
+    Restart Count:  0
+    Environment:
+      REPO_URL:        https://github.com/Danielnadav/github-action
+      RUNNER_NAME:     k3d-runner
+      ACCESS_TOKEN:    &lt;set to the key &#x27;GH_TOKEN&#x27; in secret &#x27;github-runner-secret&#x27;&gt;  Optional: false
+      RUNNER_WORKDIR:  _work
+      RUNNER_GROUP:    Default
+    Mounts:
+      /_work from runner-workdir (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-xd8pz (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  runner-workdir:
+    Type:       EmptyDir (a temporary directory that shares a pod&#x27;s lifetime)
+    Medium:     
+    SizeLimit:  &lt;unset&gt;
+  kube-api-access-xd8pz:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              &lt;none&gt;
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:                      &lt;none&gt;
+
+--- recent logs ---
+Runner reusage is disabled
+Obtaining the token of the runner
+Configuring
+
+--------------------------------------------------------------------------------
+|        ____ _ _   _   _       _          _        _   _                      |
+|       / ___(_) |_| | | |_   _| |__      / \   ___| |_(_) ___  _ __  ___      |
+|      | |  _| | __| |_| | | | | &#x27;_ \    / _ \ / __| __| |/ _ \| &#x27;_ \/ __|     |
+|      | |_| | | |_|  _  | |_| | |_) |  / ___ \ (__| |_| | (_) | | | \__ \     |
+|       \____|_|\__|_| |_|\__,_|_.__/  /_/   \_\___|\__|_|\___/|_| |_|___/     |
+|                                                                              |
+|                       Self-hosted runner registration                        |
+|                                                                              |
+--------------------------------------------------------------------------------
+
+# Authentication
+
+
+√ Connected to GitHub
+
+# Runner Registration
+
+
+
+
+√ Runner successfully added
+
+# Runner settings
+
+
+√ Settings Saved.
+
+
+√ Connected to GitHub
+
+Current runner version: &#x27;2.339.1&#x27;
+2026-12-17 16:06:37Z: Listening for Jobs
+2026-12-17 16:54:19Z: Running job: deploy
+2026-12-17 16:55:56Z: Job deploy completed with result: Failed
+2026-12-17 16:59:00Z: Running job: deploy
+2026-12-17 16:59:55Z: Job deploy completed with result: Failed
+2026-12-17 17:01:09Z: Running job: deploy
+2026-12-17 17:02:27Z: Job deploy completed with result: Failed
+2026-12-17 17:05:40Z: Running job: deploy
+2026-12-17 17:06:34Z: Job deploy completed with result: Failed
+
+### Pod: intentional-failure-7ffd694dbc-nttgx
+    Container ID:   
+    Image:          ghcr.io/example/does-not-exist:invalid
+    Image ID:       
+    Port:           &lt;none&gt;
+    Host Port:      &lt;none&gt;
+    State:          Waiting
+      Reason:       ErrImagePull
+    Ready:          False
+    Restart Count:  0
+    Environment:    &lt;none&gt;
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-28rq4 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-28rq4:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              &lt;none&gt;
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason   Age                   From     Message
+  ----     ------   ----                  ----     -------
+  Normal   BackOff  3m1s (x352 over 83m)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
+  Warning  Failed   3m1s (x352 over 83m)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
+
+--- recent logs ---
+Error from server (BadRequest): container &quot;intentional-failure&quot; in pod &quot;intentional-failure-7ffd694dbc-nttgx&quot; is waiting to start: image can&#x27;t be pulled
+
 ## Result
 The deployment or workflow result is not safe to approve without fixes.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/50128672137">View GitHub Actions run</a></p>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/50144705813">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
   </main>
 </body>
