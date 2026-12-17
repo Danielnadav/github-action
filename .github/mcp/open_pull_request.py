@@ -99,6 +99,12 @@ def main():
         2,
     )
 
+    result_payload = result.get("result", {})
+    if result_payload.get("isError"):
+        content = result_payload.get("content", [])
+        message = "; ".join(item.get("text", "") for item in content if item.get("text"))
+        raise RuntimeError(message or "GitHub MCP failed to create the pull request")
+
     print(json.dumps(result, indent=2))
 
 
