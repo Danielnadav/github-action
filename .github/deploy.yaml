@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-runner
+  labels:
+    app: github-runner
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: github-runner
+  template:
+    metadata:
+      labels:
+        app: github-runner
+    spec:
+      containers:
+        - name: runner
+          image: myoung34/github-runner:latest
+          env:
+            - name: REPO_URL
+              value: "https://github.com/Danielnadav/github-action"
+            - name: RUNNER_NAME
+              value: "k3d-runner"
+            - name: ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: github-runner-secret
+                  key: GH_TOKEN
+            - name: RUNNER_WORKDIR
+              value: "_work"
+            - name: RUNNER_GROUP
+              value: "Default"
+          volumeMounts:
+            - name: runner-workdir
+              mountPath: /_work
+      volumes:
+        - name: runner-workdir
+          emptyDir: {}
