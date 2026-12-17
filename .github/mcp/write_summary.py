@@ -42,6 +42,7 @@ def rollout_status(deployment):
 
 run_url = f"https://github.com/{repository}/actions/runs/{run_id}"
 repo_url = f"https://github.com/{repository}"
+pages_url = f"https://{repository.split('/')[0].lower()}.github.io/{repository.split('/')[1].lower()}/"
 generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 rows = get_ready_replicas()
 mcp_status = rollout_status("github-mcp-server")
@@ -98,6 +99,7 @@ page = f"""<!doctype html>
     <pre>{html.escape(assessment)}</pre>
     <p><a href="{html.escape(run_url)}">View GitHub Actions run</a></p>
     <p><a href="{html.escape(repo_url)}">View repository</a></p>
+    <p><strong>GitHub Pages:</strong> <a href="{html.escape(pages_url)}">{html.escape(pages_url)}</a></p>
   </main>
 </body>
 </html>
