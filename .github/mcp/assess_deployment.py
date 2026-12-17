@@ -12,6 +12,7 @@ REPO = os.environ.get("MCP_REPO", "github-action")
 RUN_ID = os.environ["GITHUB_RUN_ID"]
 SHA = os.environ["GITHUB_SHA"]
 DEPLOYMENT_STATUS = os.environ.get("DEPLOYMENT_STATUS", "unknown")
+POD_EVIDENCE_FILE = os.environ.get("POD_EVIDENCE_FILE", "/evidence/pod-evidence.txt")
 
 
 def rpc(method, params=None, request_id=None):
@@ -69,6 +70,12 @@ def main():
     rpc("initialize", {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "github-actions-ai-review", "version": "1.0.0"}}, 1)
     rpc("notifications/initialized", {})
 
+    pod_evidence = "No pod evidence was collected."
+    try:
+        pod_evidence = open(POD_EVIDENCE_FILE, "r", encoding="utf-8").read().strip()
+    except OSError:
+        pass
+
     run_result = rpc("tools/call", {"name": "actions_get", "arguments": {"method": "get_workflow_run", "owner": OWNER, "repo": REPO, "resource_id": RUN_ID}}, 2)
     run_text = get_text(run_result)
 
@@ -78,6 +85,8 @@ def main():
         failed_logs = get_text(logs_result)
 
     unsafe = "Not Ready" in DEPLOYMENT_STATUS or "failure" in run_text.lower() or "cancelled" in run_text.lower()
+    if "ImagePullBackOff" in pod_evidence or "CrashLoopBackOff" in pod_evidence or "Error" in pod_evidence:
+        unsafe = True
     for deployment in DEPLOYMENT_STATUS.split(";"):
         if "=" not in deployment:
             continue
@@ -102,6 +111,9 @@ def main():
         "",
         "## Failed job logs",
         failed_logs or "No failed logs reported.",
+        "",
+        "## Pod evidence",
+        pod_evidence,
         "",
         "## Result",
         "The deployed resources are ready and the workflow result is successful." if safe else "The deployment or workflow result is not safe to approve without fixes.",

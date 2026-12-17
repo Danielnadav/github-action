@@ -24,7 +24,13 @@ spec:
         - name: mcp-script
           mountPath: /scripts
           readOnly: true
+        - name: pod-evidence
+          mountPath: /evidence
+          readOnly: true
   volumes:
     - name: mcp-script
       configMap:
         name: github-mcp-assessment-script
+    - name: pod-evidence
+      configMap:
+        name: github-mcp-pod-evidence

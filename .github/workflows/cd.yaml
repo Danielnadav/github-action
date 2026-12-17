@@ -149,10 +149,15 @@ jobs:
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
         run: |
           DEPLOYMENT_STATUS=$(kubectl get deployments -n github-actions -o jsonpath='{range .items[*]}{.metadata.name}={.status.readyReplicas}/{.spec.replicas};{end}')
+          bash .github/mcp/kubectl_pod_evidence.sh /tmp/pod-evidence.txt
           kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
           kubectl create configmap github-mcp-assessment-script \
             --namespace github-actions \
             --from-file=assess_deployment.py=.github/mcp/assess_deployment.py \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create configmap github-mcp-pod-evidence \
+            --namespace github-actions \
+            --from-file=pod-evidence.txt=/tmp/pod-evidence.txt \
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl create configmap github-mcp-assessment-config \
             --namespace github-actions \
