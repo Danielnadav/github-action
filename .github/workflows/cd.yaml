@@ -1,6 +1,7 @@
 name: deploy to k3d
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - master
