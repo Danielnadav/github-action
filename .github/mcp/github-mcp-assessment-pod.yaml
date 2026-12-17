@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: github-mcp-assessment
+  namespace: github-actions
+spec:
+  restartPolicy: Never
+  containers:
+    - name: mcp-assessment
+      image: python:3.12-slim
+      command: ["python3", "/scripts/assess_deployment.py"]
+      env:
+        - name: MCP_ENDPOINT
+          value: "http://github-mcp-server.github-actions:8082/"
+        - name: MCP_GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: github-mcp-token
+              key: token
+      envFrom:
+        - configMapRef:
+            name: github-mcp-assessment-config
+      volumeMounts:
+        - name: mcp-script
+          mountPath: /scripts
+          readOnly: true
+  volumes:
+    - name: mcp-script
+      configMap:
+        name: github-mcp-assessment-script

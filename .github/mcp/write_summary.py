@@ -47,6 +47,14 @@ rows = get_ready_replicas()
 mcp_status = rollout_status("github-mcp-server")
 runner_status = rollout_status("github-runner")
 
+assessment_file = os.environ.get("AI_ASSESSMENT_REPORT_FILE")
+assessment = "Assessment report was not available."
+if assessment_file:
+    try:
+        assessment = Path(assessment_file).read_text(encoding="utf-8").strip()
+    except OSError:
+        pass
+
 deployment_rows = "".join(
     f"<tr><td>{html.escape(name)}</td><td>{html.escape(replicas)}</td><td><span class='status {html.escape(status.lower().replace(' ', '-'))}'>{html.escape(status)}</span></td></tr>"
     for name, replicas, status in rows
@@ -70,6 +78,7 @@ page = f"""<!doctype html>
     .status {{ padding: 4px 8px; border-radius: 999px; background: #dff3e5; color: #166534; }}
     .not-ready {{ background: #fee2e2; color: #991b1b; }}
     .unknown {{ background: #fef3c7; color: #854d0e; }}
+    pre {{ white-space: pre-wrap; background: white; border: 1px solid #dce2e8; border-radius: 8px; padding: 16px; overflow-wrap: anywhere; }}
     a {{ color: #075985; }}
   </style>
 </head>
@@ -85,6 +94,8 @@ page = f"""<!doctype html>
       <thead><tr><th>Deployment</th><th>Ready</th><th>Status</th></tr></thead>
       <tbody>{deployment_rows}</tbody>
     </table>
+    <h2>AI/MCP Deployment Assessment</h2>
+    <pre>{html.escape(assessment)}</pre>
     <p><a href="{html.escape(run_url)}">View GitHub Actions run</a></p>
     <p><a href="{html.escape(repo_url)}">View repository</a></p>
   </main>

@@ -101,26 +101,6 @@ jobs:
           kubectl apply -n github-actions -f .github/deploy.yaml
           kubectl rollout status -n github-actions deployment/github-runner --timeout=600s
 
-      - name: Publish deployment summary to GitHub Pages
-        if: ${{ success() && github.ref == 'refs/heads/devops' }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python3 .github/mcp/write_summary.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -rf /tmp/github-pages
-          git -c init.defaultBranch=gh-pages clone --quiet --single-branch --branch gh-pages "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/github-pages 2>/dev/null || git init /tmp/github-pages
-
-          cd /tmp/github-pages
-          git checkout -B gh-pages 2>/dev/null || git checkout --orphan gh-pages
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -R "${GITHUB_WORKSPACE}/public/." .
-          git add -A
-          git diff --cached --quiet && exit 0
-          git commit -m "Publish deployment summary for ${GITHUB_SHA}"
-          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
-
       - name: Verify GitHub MCP Server
         env:
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
@@ -151,6 +131,66 @@ jobs:
           kubectl delete pod github-mcp-check -n github-actions --ignore-not-found
           echo "Timed out waiting for GitHub MCP verification pod" >&2
           exit 1
+
+      - name: Assess deployment with GitHub MCP
+        env:
+          MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
+        run: |
+          DEPLOYMENT_STATUS=$(kubectl get deployments -n github-actions -o jsonpath='{range .items[*]}{.metadata.name}={.status.readyReplicas}/{.spec.replicas};{end}')
+          kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
+          kubectl create configmap github-mcp-assessment-script \
+            --namespace github-actions \
+            --from-file=assess_deployment.py=.github/mcp/assess_deployment.py \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create configmap github-mcp-assessment-config \
+            --namespace github-actions \
+            --from-literal=MCP_GITHUB_TOKEN="$MCP_GITHUB_TOKEN" \
+            --from-literal=GITHUB_RUN_ID="${GITHUB_RUN_ID}" \
+            --from-literal=GITHUB_SHA="${GITHUB_SHA}" \
+            --from-literal=DEPLOYMENT_STATUS="$DEPLOYMENT_STATUS" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -n github-actions -f .github/mcp/github-mcp-assessment-pod.yaml
+
+          for attempt in $(seq 1 120); do
+            STATUS=$(kubectl get pod github-mcp-assessment -n github-actions -o jsonpath='{.status.phase}')
+            if [[ "$STATUS" == "Succeeded" ]]; then
+              kubectl logs github-mcp-assessment -n github-actions | tee /tmp/mcp-assessment.txt
+              kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
+              exit 0
+            fi
+            if [[ "$STATUS" == "Failed" ]]; then
+              kubectl logs github-mcp-assessment -n github-actions
+              kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
+              exit 1
+            fi
+            sleep 1
+          done
+
+          kubectl logs github-mcp-assessment -n github-actions
+          kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
+          echo "Timed out waiting for GitHub MCP assessment pod" >&2
+          exit 1
+
+      - name: Publish deployment summary to GitHub Pages
+        if: ${{ success() && github.ref == 'refs/heads/devops' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export AI_ASSESSMENT_REPORT_FILE=/tmp/mcp-assessment.txt
+          python3 .github/mcp/write_summary.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/github-pages
+          git -c init.defaultBranch=gh-pages clone --quiet --single-branch --branch gh-pages "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/github-pages 2>/dev/null || git init /tmp/github-pages
+
+          cd /tmp/github-pages
+          git checkout -B gh-pages 2>/dev/null || git checkout --orphan gh-pages
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "${GITHUB_WORKSPACE}/public/." .
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish deployment summary for ${GITHUB_SHA}"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
 
       - name: Open pull request with GitHub MCP
         if: ${{ inputs.open_pr }}
