@@ -16,13 +16,14 @@
     .status { padding: 4px 8px; border-radius: 999px; background: #dff3e5; color: #166534; }
     .not-ready { background: #fee2e2; color: #991b1b; }
     .unknown { background: #fef3c7; color: #854d0e; }
+    pre { white-space: pre-wrap; background: white; border: 1px solid #dce2e8; border-radius: 8px; padding: 16px; overflow-wrap: anywhere; }
     a { color: #075985; }
   </style>
 </head>
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-17 18:20 UTC from ref <strong>devops</strong> at commit <code>e7a236d0fcf8</code></div>
+    <div class="meta">Generated 2026-12-17 18:33 UTC from ref <strong>devops</strong> at commit <code>69e83fd6827c</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -31,7 +32,23 @@
       <thead><tr><th>Deployment</th><th>Ready</th><th>Status</th></tr></thead>
       <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-runner</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/50124639825">View GitHub Actions run</a></p>
+    <h2>AI/MCP Deployment Assessment</h2>
+    <pre># Deployment assessment
+
+- Run: 50126414154
+- Commit: 69e83fd6827c93a4425bb0b3ca0af65e9f45f5ea
+- Assessment: SAFE
+- Deployment state: github-mcp-server=1/1;github-runner=1/1;
+
+## MCP workflow result
+{&quot;id&quot;:50126414154,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:37,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;69e83fd6827c93a4425bb0b3ca0af65e9f45f5ea&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Export MCP deployment assessment to GitHub Pages&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/50126414154&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-17T18:28:26Z&quot;,&quot;updated_at&quot;:&quot;2026-12-17T18:28:31Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-17T18:28:26Z&quot;}
+
+## Failed job logs
+No failed logs reported.
+
+## Result
+The deployed resources are ready and the workflow result is successful.</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/50126414154">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
   </main>
 </body>
