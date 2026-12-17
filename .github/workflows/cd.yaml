@@ -91,6 +91,26 @@ jobs:
           kubectl apply -n github-actions -f .github/mcp/github-mcp.yaml
           kubectl rollout status -n github-actions deployment/github-mcp-server --timeout=600s
 
+      - name: Deploy runner
+        run: |
+          kubectl apply -n github-actions -f .github/deploy.yaml
+          kubectl rollout status -n github-actions deployment/github-runner --timeout=600s
+
+      - name: Verify GitHub MCP Server
+        env:
+          MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
+        run: |
+          kubectl port-forward -n github-actions service/github-mcp-server 8082:8082 >/tmp/github-mcp-port-forward.log 2>&1 &
+          PORT_FORWARD_PID=$!
+          trap 'kill "$PORT_FORWARD_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -sS http://127.0.0.1:8082/ >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          python3 .github/mcp/open_pull_request.py --check
+
       - name: Open pull request with GitHub MCP
         if: ${{ inputs.open_pr }}
         env:
@@ -110,8 +130,3 @@ jobs:
             sleep 1
           done
           python3 .github/mcp/open_pull_request.py
-
-      - name: Deploy runner
-        run: |
-          kubectl apply -n github-actions -f .github/deploy.yaml
-          kubectl rollout status -n github-actions deployment/github-runner --timeout=600s

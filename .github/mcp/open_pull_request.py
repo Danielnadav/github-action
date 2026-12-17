@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import json
 import os
 import sys
@@ -55,6 +56,10 @@ def rpc(method, params=None, request_id=None):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="Verify MCP tools without creating a pull request")
+    args = parser.parse_args()
+
     rpc(
         "initialize",
         {
@@ -65,6 +70,17 @@ def main():
         1,
     )
     rpc("notifications/initialized", {})
+
+    if args.check:
+        result = rpc("tools/list", {}, 2)
+        tools = result.get("result", {}).get("tools", [])
+        names = {tool["name"] for tool in tools}
+        required = {"create_pull_request", "actions_get", "actions_list", "get_job_logs"}
+        missing = sorted(required - names)
+        if missing:
+            raise RuntimeError(f"Missing required MCP tools: {', '.join(missing)}")
+        print("GitHub MCP verified; workflow, repository, and pull request tools are available.")
+        return
 
     result = rpc(
         "tools/call",
