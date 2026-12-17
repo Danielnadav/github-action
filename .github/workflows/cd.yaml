@@ -96,6 +96,26 @@ jobs:
           kubectl apply -n github-actions -f .github/deploy.yaml
           kubectl rollout status -n github-actions deployment/github-runner --timeout=600s
 
+      - name: Publish deployment summary to GitHub Pages
+        if: ${{ success() && github.ref == 'refs/heads/devops' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/mcp/write_summary.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/github-pages
+          git -c init.defaultBranch=gh-pages clone --quiet --single-branch --branch gh-pages "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/github-pages 2>/dev/null || git init /tmp/github-pages
+
+          cd /tmp/github-pages
+          git checkout -B gh-pages 2>/dev/null || git checkout --orphan gh-pages
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "${GITHUB_WORKSPACE}/public/." .
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish deployment summary for ${GITHUB_SHA}"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
+
       - name: Verify GitHub MCP Server
         env:
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
