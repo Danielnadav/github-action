@@ -98,6 +98,21 @@ def main():
             unsafe = True
     safe = not unsafe
 
+    remediation = ""
+    if "ghcr.io/example/does-not-exist:invalid" in pod_evidence:
+        remediation = "\n".join([
+            "## Recommended CD fix",
+            "Replace `.github/mcp/failing-deployment.yaml` with a valid pullable image.",
+            "",
+            "```yaml",
+            "image: busybox:1.36",
+            "command: [\"sh\", \"-c\", \"while true; do sleep 3600; done\"]",
+            "```",
+            "",
+            "Keep `simulate_failure=false` by default unless testing the intentional failure path.",
+            "",
+        ])
+
     report = "\n".join([
         "# Deployment assessment",
         "",
@@ -115,6 +130,8 @@ def main():
         "## Pod evidence",
         pod_evidence,
         "",
+        remediation,
+        "",
         "## Result",
         "The deployed resources are ready and the workflow result is successful." if safe else "The deployment or workflow result is not safe to approve without fixes.",
     ])
@@ -126,7 +143,7 @@ def main():
         base = "devops"
         rpc("tools/call", {"name": "create_branch", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "from_branch": "devops"}}, 4)
         rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": f".github/reports/deployment-{RUN_ID}.md", "message": f"Add deployment assessment for run {RUN_ID}", "content": report}}, 5)
-        pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Deployment review required for run {RUN_ID}", "body": "Automated MCP deployment assessment found unsafe or failed deployment evidence.", "draft": True}}, 6)
+        pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Deployment review required for run {RUN_ID}", "body": report, "draft": True}}, 6)
         get_text(pr_result)
 
 
