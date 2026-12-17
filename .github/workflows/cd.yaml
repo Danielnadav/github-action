@@ -36,6 +36,17 @@ jobs:
             --from-literal=GH_TOKEN="$GH_TOKEN" \
             --dry-run=client -o yaml | kubectl apply -f -
 
+      - name: Deploy GitHub MCP Server
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          kubectl create secret generic github-mcp-token \
+            --namespace github-actions \
+            --from-literal=token="$GH_TOKEN" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -n github-actions -f .github/github-mcp.yaml
+          kubectl rollout status -n github-actions deployment/github-mcp-server --timeout=600s
+
       - name: Deploy runner
         run: |
           kubectl apply -n github-actions -f .github/deploy.yaml
