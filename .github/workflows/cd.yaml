@@ -45,12 +45,14 @@ jobs:
             curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
           fi
 
-      - name: Create k3d cluster
+      - name: Create or reuse k3d cluster
         run: |
-          if k3d cluster list | grep -q '^github-runner[[:space:]]'; then
-            k3d cluster delete github-runner
+          if k3d cluster get github-runner >/dev/null 2>&1; then
+            k3d kubeconfig merge github-runner --kubeconfig-switch-context
+            kubectl wait --for=condition=Ready node --all --timeout=300s
+          else
+            k3d cluster create github-runner --servers 1 --agents 1
           fi
-          k3d cluster create github-runner --servers 1 --agents 1
 
       - name: Create GitHub runner secret
         env:
