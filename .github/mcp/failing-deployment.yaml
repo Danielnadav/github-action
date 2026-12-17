@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: intentional-failure
+  namespace: github-actions
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: intentional-failure
+  template:
+    metadata:
+      labels:
+        app: intentional-failure
+    spec:
+      containers:
+        - name: intentional-failure
+          image: ghcr.io/example/does-not-exist:invalid
+          imagePullPolicy: Always

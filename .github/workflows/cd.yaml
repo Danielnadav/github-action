@@ -3,6 +3,11 @@ name: deploy to k3d
 on:
   workflow_dispatch:
     inputs:
+      simulate_failure:
+        description: Deploy an intentionally failing workload
+        required: false
+        default: false
+        type: boolean
       open_pr:
         description: Create a pull request after deployment
         required: false
@@ -96,6 +101,12 @@ jobs:
           kubectl apply -n github-actions -f .github/mcp/github-mcp.yaml
           kubectl rollout status -n github-actions deployment/github-mcp-server --timeout=600s
 
+      - name: Deploy intentionally failing workload
+        if: ${{ inputs.simulate_failure }}
+        run: |
+          kubectl apply -n github-actions -f .github/mcp/failing-deployment.yaml
+          kubectl rollout status -n github-actions deployment/intentional-failure --timeout=45s
+
       - name: Deploy runner
         run: |
           kubectl apply -n github-actions -f .github/deploy.yaml
@@ -133,6 +144,7 @@ jobs:
           exit 1
 
       - name: Assess deployment with GitHub MCP
+        if: ${{ always() }}
         env:
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
         run: |
@@ -172,7 +184,7 @@ jobs:
           exit 1
 
       - name: Publish deployment summary to GitHub Pages
-        if: ${{ success() && github.ref == 'refs/heads/devops' }}
+        if: ${{ always() && github.ref == 'refs/heads/devops' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
