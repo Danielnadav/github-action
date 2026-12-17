@@ -39,4 +39,4 @@ jobs:
       - name: Deploy runner
         run: |
           kubectl apply -n github-actions -f .github/deploy.yaml
-          kubectl rollout status -n github-actions deployment/github-runner --timeout=120s
+          kubectl rollout status -n github-actions deployment/github-runner --timeout=600s

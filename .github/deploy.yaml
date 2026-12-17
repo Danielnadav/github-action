@@ -17,6 +17,7 @@ spec:
       containers:
         - name: runner
           image: myoung34/github-runner:latest
+          imagePullPolicy: IfNotPresent
           env:
             - name: REPO_URL
               value: "https://github.com/Danielnadav/github-action"
