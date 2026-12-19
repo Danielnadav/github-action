@@ -5,6 +5,10 @@ NAMESPACE="github-actions"
 REPORT_FILE="${1:-/tmp/pod-evidence.txt}"
 
 kubectl get pods -n "$NAMESPACE" -o wide > "$REPORT_FILE"
+
+printf '\n## Recent Cluster Events\n' >> "$REPORT_FILE"
+kubectl get events -n "$NAMESPACE" --sort-by='.metadata.creationTimestamp' | tail -n 25 >> "$REPORT_FILE" || true
+
 printf '\n## Pod descriptions and recent logs\n' >> "$REPORT_FILE"
 
 while IFS= read -r pod; do
