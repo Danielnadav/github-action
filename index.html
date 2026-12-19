@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-19 12:26 UTC from ref <strong>devops</strong> at commit <code>f5033672e5d2</code></div>
+    <div class="meta">Generated 2026-12-19 12:32 UTC from ref <strong>devops</strong> at commit <code>f5033672e5d2</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -35,23 +35,43 @@
     <h2>AI/MCP Deployment Assessment</h2>
     <pre># Deployment assessment
 
-- Run: 50407799866
-- Commit: 5fbbfe5718652642a7b7d09b02d2f24689ef7ad3
+- Run: 50487516366
+- Commit: f5033672e5d2bf2dffdfa2650bd2e45e755c8422
 - Assessment: NOT SAFE
 - Deployment state: github-mcp-server=1/1;github-runner=1/1;intentional-failure=/1;ollama=1/1;
 
 ## MCP workflow result
-{&quot;id&quot;:50407799866,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:44,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;5fbbfe5718652642a7b7d09b02d2f24689ef7ad3&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Configure local Ollama AI deployment assessment&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/50407799866&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-18T23:09:07Z&quot;,&quot;updated_at&quot;:&quot;2026-12-18T23:09:13Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-18T23:09:07Z&quot;}
+{&quot;id&quot;:50487516366,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:46,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;f5033672e5d2bf2dffdfa2650bd2e45e755c8422&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;feat: add recent cluster events to pod evidence collection script for smarter AI agent diagnosis&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/50487516366&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-19T12:29:50Z&quot;,&quot;updated_at&quot;:&quot;2026-12-19T12:29:55Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-19T12:29:50Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
 
 ## Pod evidence
 NAME                                   READY   STATUS             RESTARTS   AGE   IP           NODE                         NOMINATED NODE   READINESS GATES
-github-mcp-server-5c78885547-jzpw6     1/1     Running            0          30h   10.42.0.7    k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-github-runner-576f5bf47c-h8bkn         1/1     Running            0          31h   10.42.1.4    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-intentional-failure-7ffd694dbc-nttgx   0/1     ImagePullBackOff   0          28h   10.42.0.9    k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-ollama-55754f5f7f-f6h22                1/1     Running            0          26h   10.42.1.20   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+github-mcp-server-5c78885547-jzpw6     1/1     Running            0          43h   10.42.0.7    k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+github-runner-576f5bf47c-h8bkn         1/1     Running            0          44h   10.42.1.4    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+intentional-failure-7ffd694dbc-nttgx   0/1     ImagePullBackOff   0          41h   10.42.0.9    k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+ollama-55754f5f7f-f6h22                1/1     Running            0          39h   10.42.1.20   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+
+## Recent Cluster Events
+LAST SEEN   TYPE      REASON      OBJECT                                     MESSAGE
+3m10s       Warning   Failed      pod/intentional-failure-7ffd694dbc-nttgx   Error: ImagePullBackOff
+3m10s       Normal    BackOff     pod/intentional-failure-7ffd694dbc-nttgx   Back-off pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
+13m         Normal    Pulling     pod/intentional-failure-7ffd694dbc-nttgx   Pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
+13m         Warning   Failed      pod/intentional-failure-7ffd694dbc-nttgx   Failed to pull image &quot;ghcr.io/example/does-not-exist:invalid&quot;: failed to pull and unpack image &quot;ghcr.io/example/does-not-exist:invalid&quot;: failed to resolve reference &quot;ghcr.io/example/does-not-exist:invalid&quot;: failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aexample%2Fdoes-not-exist%3Apull&amp;service=ghcr.io: 403 Forbidden
+8m25s       Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
+8m24s       Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+8m24s       Normal    Created     pod/github-mcp-check                       Container created
+8m23s       Normal    Started     pod/github-mcp-check                       Container started
+8m12s       Normal    Scheduled   pod/github-mcp-assessment                  Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
+8m12s       Normal    Pulled      pod/github-mcp-assessment                  Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+8m12s       Normal    Created     pod/github-mcp-assessment                  Container created
+8m11s       Normal    Started     pod/github-mcp-assessment                  Container started
+5m47s       Normal    Killing     pod/github-mcp-assessment                  Stopping container mcp-assessment
+7s          Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
+6s          Normal    Created     pod/github-mcp-check                       Container created
+6s          Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+5s          Normal    Started     pod/github-mcp-check                       Container started
 
 ## Pod descriptions and recent logs
 
@@ -93,42 +113,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-17T20:09:56.434Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-17T20:09:57.812Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-17T20:09:57.843Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-17T20:09:57.843Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-17T20:09:58.999Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:22:20.271Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T08:22:20.272Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:22:20.280Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:22:20.288Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T08:22:20.289Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:22:20.290Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:22:20.320Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T08:22:20.321Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:22:20.351Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:12.129Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T08:23:12.129Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:12.130Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:12.133Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T08:23:12.133Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:12.133Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:12.141Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T08:23:12.142Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:13.317Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:13.322Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T08:23:13.322Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:14.864Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:14.874Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T08:23:14.874Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:16.626Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:16.637Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T08:23:16.637Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T08:23:17.749Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T23:02:39.337Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-18T23:02:39.349Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-18T23:02:39.369Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-18T23:02:39.378Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-18T23:02:39.378Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-18T23:02:39.380Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-18T23:02:39.452Z level=INFO msg=&quot;server connecting&quot;
@@ -143,6 +127,42 @@ time=2026-12-18T23:10:34.797Z level=INFO msg=&quot;server session disconnected&q
 time=2026-12-18T23:10:34.847Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-18T23:10:34.848Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-18T23:10:34.868Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:52.967Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-18T23:11:52.967Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:52.968Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:52.983Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-18T23:11:52.983Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:52.983Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:52.994Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-18T23:11:52.994Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:53.736Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:53.746Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-18T23:11:53.747Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:55.066Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:55.083Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-18T23:11:55.083Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:56.582Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:56.665Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-18T23:11:56.665Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-18T23:11:58.053Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:23:01.116Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-19T12:23:01.120Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:23:01.154Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:23:01.163Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-19T12:23:01.163Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:23:01.163Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:23:01.210Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-19T12:23:01.210Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:23:01.243Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:31:18.873Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-19T12:31:18.873Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:31:18.877Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:31:18.880Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-19T12:31:18.880Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:31:18.882Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:31:18.891Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-19T12:31:18.891Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-19T12:31:18.898Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: github-runner-576f5bf47c-h8bkn
       Started:      Thu, 17 Dec 2026 18:06:29 +0200
@@ -234,8 +254,6 @@ Current runner version: &#x27;2.339.1&#x27;
 2026-12-18 13:04:10Z: Listening for Jobs
 
 ### Pod: intentional-failure-7ffd694dbc-nttgx
-    Container ID:   
-    Image:          ghcr.io/example/does-not-exist:invalid
     Image ID:       
     Port:           &lt;none&gt;
     Host Port:      &lt;none&gt;
@@ -265,10 +283,12 @@ Node-Selectors:              &lt;none&gt;
 Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
 Events:
-  Type     Reason   Age                     From     Message
-  ----     ------   ----                    ----     -------
-  Normal   BackOff  2m23s (x7529 over 28h)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
-  Warning  Failed   2m23s (x7529 over 28h)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
+  Type     Reason   Age                      From     Message
+  ----     ------   ----                     ----     -------
+  Normal   Pulling  13m (x493 over 41h)      kubelet  spec.containers{intentional-failure}: Pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
+  Warning  Failed   13m (x491 over 41h)      kubelet  spec.containers{intentional-failure}: Failed to pull image &quot;ghcr.io/example/does-not-exist:invalid&quot;: failed to pull and unpack image &quot;ghcr.io/example/does-not-exist:invalid&quot;: failed to resolve reference &quot;ghcr.io/example/does-not-exist:invalid&quot;: failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aexample%2Fdoes-not-exist%3Apull&amp;service=ghcr.io: 403 Forbidden
+  Normal   BackOff  3m11s (x11066 over 41h)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
+  Warning  Failed   3m11s (x11066 over 41h)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
 
 --- recent logs ---
 Error from server (BadRequest): container &quot;intentional-failure&quot; in pod &quot;intentional-failure-7ffd694dbc-nttgx&quot; is waiting to start: trying and failing to pull image
@@ -322,21 +342,21 @@ How are you?&lt;|im_end|&gt;
 srv          init: init: chat template, thinking = 0
 srv          init: preserve_reasoning kwarg: not supported by template
 srv  server_run_i: model loaded
-srv  server_on_li: listening on http://127.0.0.1:37495
+srv  server_on_li: listening on http://127.0.0.1:42775
 srv  update_slots: all slots are idle
-time=2026-12-18T23:03:49.849Z level=INFO source=llama_server.go:1471 msg=&quot;llama-server started in 61.21 seconds&quot;
-time=2026-12-18T23:03:49.850Z level=INFO source=images.go:431 msg=&quot;template selection&quot; model=registry.ollama.ai/library/qwen2.5:1.5b selected=go_template renderer=&quot;&quot; parser=&quot;&quot; go_template=&quot;[completion tools]&quot; chat_template=&quot;[tools completion]&quot; harmony=null renderer_parser=null
-time=2026-12-18T23:03:49.850Z level=INFO source=sched.go:803 msg=&quot;loaded runners&quot; count=1
-time=2026-12-18T23:03:49.850Z level=INFO source=llama_server.go:1404 msg=&quot;waiting for llama-server to start responding&quot;
-time=2026-12-18T23:03:49.864Z level=INFO source=llama_server.go:1471 msg=&quot;llama-server started in 61.22 seconds&quot;
-time=2026-12-18T23:03:50.377Z level=WARN source=llama_server.go:350 msg=&quot;truncating input prompt&quot; limit=2050 prompt=6564 keep=4 new=2050
+time=2026-12-19T12:24:13.284Z level=INFO source=llama_server.go:1471 msg=&quot;llama-server started in 60.18 seconds&quot;
+time=2026-12-19T12:24:13.284Z level=INFO source=images.go:431 msg=&quot;template selection&quot; model=registry.ollama.ai/library/qwen2.5:1.5b selected=go_template renderer=&quot;&quot; parser=&quot;&quot; go_template=&quot;[completion tools]&quot; chat_template=&quot;[tools completion]&quot; harmony=null renderer_parser=null
+time=2026-12-19T12:24:13.286Z level=INFO source=sched.go:803 msg=&quot;loaded runners&quot; count=1
+time=2026-12-19T12:24:13.286Z level=INFO source=llama_server.go:1404 msg=&quot;waiting for llama-server to start responding&quot;
+time=2026-12-19T12:24:13.288Z level=INFO source=llama_server.go:1471 msg=&quot;llama-server started in 60.19 seconds&quot;
+time=2026-12-19T12:24:13.462Z level=WARN source=llama_server.go:350 msg=&quot;truncating input prompt&quot; limit=2050 prompt=6411 keep=4 new=2050
 srv  server_strea: conv_id= (empty=1)
 slot       select: id  0 | task -1 |  - skipping, slot is empty
 slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
 srv  update_promp: updating prompt cache
 srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
 srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 4096 tokens, 8589934592 est)
-srv  update_promp: prompt cache update took 4.49 ms
+srv  update_promp: prompt cache update took 1.72 ms
 slot launch_slot_: id  0 | task -1 | sampler chain: logits -&gt; ?penalties -&gt; ?dry -&gt; ?top-n-sigma -&gt; top-k -&gt; ?typical -&gt; top-p -&gt; ?min-p -&gt; ?xtc -&gt; temp-ext -&gt; dist 
 slot launch_slot_: id  0 | task -1 | sampler params: 
 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
@@ -346,21 +366,21 @@ slot launch_slot_: id  0 | task -1 | sampler params:
 slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
 slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 4096, n_keep = 4, task.n_tokens = 2050
 slot   operator(): id  0 | task 0 | cached n_tokens = 0, memory_seq_rm [0, end)
-slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    512, progress = 0.25, t =  16.75 s / 30.57 tokens per second
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    512, progress = 0.25, t =  11.20 s / 45.71 tokens per second
 slot   operator(): id  0 | task 0 | cached n_tokens = 512, memory_seq_rm [512, end)
-slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1024, progress = 0.50, t =  27.88 s / 36.73 tokens per second
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1024, progress = 0.50, t =  22.27 s / 45.99 tokens per second
 slot   operator(): id  0 | task 0 | cached n_tokens = 1024, memory_seq_rm [1024, end)
-slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1536, progress = 0.75, t =  40.71 s / 37.73 tokens per second
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1536, progress = 0.75, t =  33.05 s / 46.48 tokens per second
 slot   operator(): id  0 | task 0 | cached n_tokens = 1536, memory_seq_rm [1536, end)
-slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   2048, progress = 1.00, t =  56.47 s / 36.27 tokens per second
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   2048, progress = 1.00, t =  42.37 s / 48.34 tokens per second
 slot   operator(): id  0 | task 0 | cached n_tokens = 2048, memory_seq_rm [2048, end)
-slot init_sampler: id  0 | task 0 | init sampler, took 10.12 ms, tokens: text = 2050, total = 2050
-[GIN] 2026/12/18 - 23:05:46 | 500 |    2m50s |      10.42.1.25 | POST     &quot;/api/chat&quot;
+slot init_sampler: id  0 | task 0 | init sampler, took 29.86 ms, tokens: text = 2050, total = 2050
+[GIN] 2026/12/19 - 12:26:06 | 500 |    2m50s |      10.42.1.29 | POST     &quot;/api/chat&quot;
 srv          stop: cancel task, id_task = 0
-slot      release: id  0 | task 0 | stop processing: n_tokens = 2091, truncated = 0
+slot      release: id  0 | task 0 | stop processing: n_tokens = 2099, truncated = 0
 srv  update_slots: all slots are idle
-[GIN] 2026/12/18 - 23:10:21 | 200 | 570.996µs |       127.0.0.1 | HEAD     &quot;/&quot;
-[GIN] 2026/12/18 - 23:10:24 | 200 |    3.36s |       127.0.0.1 | POST     &quot;/api/pull&quot;
+[GIN] 2026/12/19 - 12:31:07 | 200 | 42.822µs |       127.0.0.1 | HEAD     &quot;/&quot;
+[GIN] 2026/12/19 - 12:31:10 | 200 |    3.15s |       127.0.0.1 | POST     &quot;/api/pull&quot;
 
 ## Recommended CD fix
 Replace `.github/mcp/failing-deployment.yaml` with a valid pullable image.
@@ -377,8 +397,8 @@ Keep `simulate_failure=false` by default unless testing the intentional failure 
 The deployment or workflow result is not safe to approve without fixes.
 
 ## Ollama AI assessment
-I&#x27;m doing well, thank you! How can I assist you today?</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/50486729263">View GitHub Actions run</a></p>
+I&#x27;m just a language model and I don&#x27;t have feelings, but thank you for asking! How can I help you today?</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/50487516366">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
