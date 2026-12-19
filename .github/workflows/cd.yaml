@@ -1,6 +1,6 @@
 name: deploy to k3d
 
-on:
+'on':
   workflow_dispatch:
     inputs:
       simulate_failure:
@@ -198,7 +198,7 @@ jobs:
           exit 1
 
       - name: Publish deployment summary to GitHub Pages
-        if: ${{ always() && github.ref == 'refs/heads/devops' }}
+        if: ${{ always() }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
