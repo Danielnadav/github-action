@@ -223,7 +223,7 @@ jobs:
         if: ${{ inputs.open_pr }}
         env:
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
-          PR_HEAD: ${{ inputs.pr_head }}
+          PR_HEAD: "fix/broken-pods-${{ github.run_id }}"
           PR_BASE: ${{ inputs.pr_base }}
           PR_TITLE: ${{ inputs.pr_title }}
           PR_BODY: ${{ inputs.pr_body }}
