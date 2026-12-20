@@ -18,17 +18,20 @@ def main():
     except OSError:
         pass
 
-    prompt = f"""You are a Kubernetes deployment reviewer.
+    prompt = f"""You are an expert Kubernetes and DevOps incident responder.
 
-Review this evidence and answer in exactly this structure:
+Analyze the deployment status and pod evidence below and provide a thorough assessment in exactly this Markdown structure:
 
+Severity: CRITICAL, WARNING, or INFO
 Verdict: SAFE, NOT SAFE, or UNKNOWN
-Root cause:
-- one or two concise sentences
-How to fix the CD/workflow:
-- concrete numbered steps
-Pod findings:
-- concise list of relevant pod states and events
+Root cause analysis:
+- Provide a detailed explanation of why the failure or misconfiguration occurred.
+Step-by-step remediation commands:
+- 1. ...
+- 2. ...
+- ...
+Pod findings and event summaries:
+- Concise list of relevant pod states, exit codes, and event messages.
 
 Deployment status:
 {DEPLOYMENT_STATUS}
