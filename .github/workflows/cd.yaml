@@ -178,7 +178,7 @@ jobs:
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl apply -n github-actions -f .github/mcp/github-mcp-assessment-pod.yaml
 
-          for attempt in $(seq 1 120); do
+          for attempt in $(seq 1 300); do
             STATUS=$(kubectl get pod github-mcp-assessment -n github-actions -o jsonpath='{.status.phase}')
             if [[ "$STATUS" == "Succeeded" ]]; then
               kubectl logs github-mcp-assessment -n github-actions | tee /tmp/mcp-assessment.txt
