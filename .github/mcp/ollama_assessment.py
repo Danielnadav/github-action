@@ -20,18 +20,23 @@ def main():
 
     prompt = f"""You are an expert Kubernetes and DevOps incident responder.
 
-Analyze the deployment status and pod evidence below and provide a thorough assessment in exactly this Markdown structure:
+Analyze the deployment status and pod evidence below and provide a concise, clear, and structured assessment in exactly this Markdown format:
 
-Severity: CRITICAL, WARNING, or INFO
-Verdict: SAFE, NOT SAFE, or UNKNOWN
-Root cause analysis:
-- Provide a detailed explanation of why the failure or misconfiguration occurred.
-Step-by-step remediation commands:
+### Severity
+CRITICAL, WARNING, or INFO
+
+### Verdict
+SAFE, NOT SAFE, or UNKNOWN
+
+### Root Cause Analysis
+- Clear, jargon-free explanation of why the failure or misconfiguration occurred.
+
+### Step-by-Step Remediation
 - 1. ...
 - 2. ...
-- ...
-Pod findings and event summaries:
-- Concise list of relevant pod states, exit codes, and event messages.
+
+### Pod Findings & Event Summary
+- Concise bullet points of relevant pod states, exit codes, and event messages.
 
 Deployment status:
 {DEPLOYMENT_STATUS}
