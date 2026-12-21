@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-21 09:15 UTC from ref <strong>devops</strong> at commit <code>743b08608a2d</code></div>
+    <div class="meta">Generated 2026-12-21 12:08 UTC from ref <strong>devops</strong> at commit <code>249f3c69658c</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -35,41 +35,32 @@
     <h2>AI/MCP Deployment Assessment</h2>
     <pre># Deployment assessment
 
-- Run: 50763686239
-- Commit: c24b3b786e9251fed27fce8ea842d29cc2eaa6bf
+- Run: 50796572239
+- Commit: 249f3c69658c3719be2d781711671cd4e9129df1
 - Assessment: NOT SAFE
 - Deployment state: github-mcp-server=1/1;github-runner=1/1;intentional-failure=/1;ollama=1/1;
 
 ## MCP workflow result
-{&quot;id&quot;:50763686239,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:56,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;c24b3b786e9251fed27fce8ea842d29cc2eaa6bf&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Ensure Open PR step runs even when previous steps fail using always()&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/50763686239&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-21T08:49:42Z&quot;,&quot;updated_at&quot;:&quot;2026-12-21T08:49:47Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-21T08:49:42Z&quot;}
+{&quot;id&quot;:50796572239,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:58,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;249f3c69658c3719be2d781711671cd4e9129df1&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Align PR head branch and title with ai-review format to pass validation&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/50796572239&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-21T12:04:41Z&quot;,&quot;updated_at&quot;:&quot;2026-12-21T12:04:46Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-21T12:04:41Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
 
 ## Pod evidence
 NAME                                   READY   STATUS             RESTARTS   AGE     IP           NODE                         NOMINATED NODE   READINESS GATES
-github-mcp-server-5c78885547-jzpw6     1/1     Running            0          3d15h   10.42.0.7    k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-github-runner-576f5bf47c-h8bkn         1/1     Running            0          3d16h   10.42.1.4    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-intentional-failure-7ffd694dbc-nttgx   0/1     ImagePullBackOff   0          3d14h   10.42.0.9    k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-ollama-55754f5f7f-f6h22                1/1     Running            0          3d12h   10.42.1.20   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+github-mcp-server-5c78885547-jzpw6     1/1     Running            0          3d18h   10.42.0.7    k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+github-runner-576f5bf47c-h8bkn         1/1     Running            0          3d20h   10.42.1.4    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+intentional-failure-7ffd694dbc-nttgx   0/1     ImagePullBackOff   0          3d17h   10.42.0.9    k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+ollama-55754f5f7f-f6h22                1/1     Running            0          3d15h   10.42.1.20   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
 LAST SEEN   TYPE      REASON      OBJECT                                     MESSAGE
-2m52s       Warning   Failed      pod/intentional-failure-7ffd694dbc-nttgx   Error: ImagePullBackOff
-2m52s       Normal    BackOff     pod/intentional-failure-7ffd694dbc-nttgx   Back-off pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
-5m53s       Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-5m52s       Normal    Created     pod/github-mcp-check                       Container created
-5m52s       Normal    Started     pod/github-mcp-check                       Container started
-5m52s       Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-5m45s       Normal    Scheduled   pod/github-mcp-assessment                  Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
-5m45s       Normal    Started     pod/github-mcp-assessment                  Container started
-5m45s       Normal    Created     pod/github-mcp-assessment                  Container created
-5m45s       Normal    Pulled      pod/github-mcp-assessment                  Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-3m31s       Normal    Killing     pod/github-mcp-assessment                  Stopping container mcp-assessment
-5s          Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
+2m26s       Normal    BackOff     pod/intentional-failure-7ffd694dbc-nttgx   Back-off pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
+2m26s       Warning   Failed      pod/intentional-failure-7ffd694dbc-nttgx   Error: ImagePullBackOff
+5s          Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
 4s          Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
 4s          Normal    Created     pod/github-mcp-check                       Container created
-3s          Normal    Started     pod/github-mcp-check                       Container started
+4s          Normal    Started     pod/github-mcp-check                       Container started
 
 ## Pod descriptions and recent logs
 
@@ -111,56 +102,56 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-20T12:17:40.977Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-20T12:20:30.488Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-20T12:20:30.488Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-20T12:20:30.489Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-20T12:20:30.492Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-20T12:20:30.492Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-20T12:20:30.492Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-20T12:20:30.498Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-20T12:20:30.498Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-20T12:20:31.008Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-20T12:20:31.012Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-20T12:20:31.012Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-20T12:20:33.338Z level=WARN msg=&quot;failed to write response&quot; method=tools/call id=4 error=&quot;connection is closing&quot;
-time=2026-12-20T12:20:33.341Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:45:13.667Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:45:13.669Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:45:13.686Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:45:13.695Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:45:13.695Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:45:13.696Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:45:13.726Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:45:13.726Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:45:13.743Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:44.649Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:47:44.649Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:44.656Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:44.661Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:47:44.661Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:44.661Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:44.669Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:47:44.669Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:45.174Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:45.179Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:47:45.179Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:46.383Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:46.393Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:47:46.393Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:46.767Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:46.784Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:47:46.784Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:47:47.379Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:51:01.701Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-21T08:51:01.703Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:51:01.711Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-21T08:51:01.751Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-21T08:51:01.751Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-21T08:51:01.751Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-21T08:51:01.761Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-21T08:51:01.761Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-21T08:51:01.768Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:51:58.448Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T08:51:58.449Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:51:58.454Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:51:58.460Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T08:51:58.460Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:51:58.460Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:51:58.463Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T08:51:58.463Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:51:58.918Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:51:58.922Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T08:51:58.922Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:00.376Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:00.380Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T08:52:00.380Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:02.170Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:02.178Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T08:52:02.179Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:04.031Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:13.768Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T08:52:13.768Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:13.769Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:13.771Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T08:52:13.771Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:13.771Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:13.774Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T08:52:13.775Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T08:52:14.267Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T09:12:12.997Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T09:12:12.997Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T09:12:12.999Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T09:12:13.002Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T09:12:13.003Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T09:12:13.004Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T09:12:13.010Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T09:12:13.010Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T09:12:13.012Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T12:05:44.547Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T12:05:44.549Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T12:05:44.552Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T12:05:44.566Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T12:05:44.566Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T12:05:44.566Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-21T12:05:44.603Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-21T12:05:44.604Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-21T12:05:44.627Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: github-runner-576f5bf47c-h8bkn
       Started:      Thu, 17 Dec 2026 18:06:29 +0200
@@ -285,8 +276,8 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:
   Type     Reason   Age                        From     Message
   ----     ------   ----                       ----     -------
-  Normal   BackOff  2m53s (x22802 over 3d14h)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
-  Warning  Failed   2m53s (x22802 over 3d14h)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
+  Normal   BackOff  2m27s (x23659 over 3d17h)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;ghcr.io/example/does-not-exist:invalid&quot;
+  Warning  Failed   2m27s (x23659 over 3d17h)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
 
 --- recent logs ---
 Error from server (BadRequest): container &quot;intentional-failure&quot; in pod &quot;intentional-failure-7ffd694dbc-nttgx&quot; is waiting to start: trying and failing to pull image
@@ -329,56 +320,56 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-slot launch_slot_: id  0 | task -1 | sampler params: 
-	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
-	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
-	top_k = 40, top_p = 0.900, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.800
-	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
-slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
-slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 4096, n_keep = 4, task.n_tokens = 2050
-slot   operator(): id  0 | task 0 | cached n_tokens = 0, memory_seq_rm [0, end)
-slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    512, progress = 0.25, t =   5.44 s / 94.15 tokens per second
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    512, progress = 0.25, t =   5.51 s / 92.95 tokens per second
 slot   operator(): id  0 | task 0 | cached n_tokens = 512, memory_seq_rm [512, end)
-slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1024, progress = 0.50, t =  11.19 s / 91.52 tokens per second
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1024, progress = 0.50, t =  11.77 s / 87.00 tokens per second
 slot   operator(): id  0 | task 0 | cached n_tokens = 1024, memory_seq_rm [1024, end)
-slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1536, progress = 0.75, t =  17.37 s / 88.45 tokens per second
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1536, progress = 0.75, t =  19.75 s / 77.78 tokens per second
 slot   operator(): id  0 | task 0 | cached n_tokens = 1536, memory_seq_rm [1536, end)
-slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   2048, progress = 1.00, t =  23.78 s / 86.13 tokens per second
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   2048, progress = 1.00, t =  27.09 s / 75.61 tokens per second
 slot   operator(): id  0 | task 0 | cached n_tokens = 2048, memory_seq_rm [2048, end)
-slot init_sampler: id  0 | task 0 | init sampler, took 1.15 ms, tokens: text = 2050, total = 2050
-slot print_timing: id  0 | task 0 | n_gen =    100, tg =   3.28 t/s, tg_3s =   3.32 t/s
-slot print_timing: id  0 | task 0 | n_gen =    115, tg =   3.42 t/s, tg_3s =   4.69 t/s
-slot print_timing: id  0 | task 0 | n_gen =    129, tg =   3.50 t/s, tg_3s =   4.30 t/s
-slot print_timing: id  0 | task 0 | n_gen =    145, tg =   3.63 t/s, tg_3s =   5.22 t/s
-slot print_timing: id  0 | task 0 | n_gen =    160, tg =   3.72 t/s, tg_3s =   4.92 t/s
-slot print_timing: id  0 | task 0 | n_gen =    172, tg =   3.73 t/s, tg_3s =   3.86 t/s
-slot print_timing: id  0 | task 0 | n_gen =    186, tg =   3.78 t/s, tg_3s =   4.50 t/s
-slot print_timing: id  0 | task 0 | n_gen =    202, tg =   3.84 t/s, tg_3s =   4.79 t/s
-slot print_timing: id  0 | task 0 | n_gen =    215, tg =   3.87 t/s, tg_3s =   4.30 t/s
-slot print_timing: id  0 | task 0 | n_gen =    230, tg =   3.92 t/s, tg_3s =   4.73 t/s
-slot print_timing: id  0 | task 0 | n_gen =    244, tg =   3.95 t/s, tg_3s =   4.67 t/s
-slot print_timing: id  0 | task 0 | n_gen =    258, tg =   3.98 t/s, tg_3s =   4.43 t/s
-slot print_timing: id  0 | task 0 | n_gen =    275, tg =   4.05 t/s, tg_3s =   5.62 t/s
-slot print_timing: id  0 | task 0 | n_gen =    291, tg =   4.10 t/s, tg_3s =   5.26 t/s
-slot print_timing: id  0 | task 0 | n_gen =    306, tg =   4.14 t/s, tg_3s =   4.96 t/s
-slot print_timing: id  0 | task 0 | n_gen =    322, tg =   4.18 t/s, tg_3s =   5.29 t/s
-slot print_timing: id  0 | task 0 | n_gen =    337, tg =   4.20 t/s, tg_3s =   4.60 t/s
-slot print_timing: id  0 | task 0 | n_gen =    345, tg =   4.14 t/s, tg_3s =   2.60 t/s
-slot print_timing: id  0 | task 0 | n_gen =    360, tg =   4.16 t/s, tg_3s =   4.83 t/s
-slot print_timing: id  0 | task 0 | n_gen =    375, tg =   4.19 t/s, tg_3s =   4.79 t/s
-slot print_timing: id  0 | task 0 | n_gen =    393, tg =   4.24 t/s, tg_3s =   5.82 t/s
-slot print_timing: id  0 | task 0 | n_gen =    410, tg =   4.28 t/s, tg_3s =   5.45 t/s
-slot print_timing: id  0 | task 0 | n_gen =    428, tg =   4.33 t/s, tg_3s =   5.80 t/s
-slot print_timing: id  0 | task 0 | prompt eval time =   24049.67 ms /  2050 tokens (   11.73 ms per token,    85.24 tokens per second)
-slot print_timing: id  0 | task 0 |        eval time =  100207.51 ms /   437 tokens (  229.83 ms per token,     4.35 tokens per second)
-slot print_timing: id  0 | task 0 |       total time =  124257.18 ms /  2487 tokens
-slot print_timing: id  0 | task 0 |    graphs reused =        435
-slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
-slot      release: id  0 | task 0 | stop processing: n_tokens = 2486, truncated = 0
+slot init_sampler: id  0 | task 0 | init sampler, took 0.40 ms, tokens: text = 2050, total = 2050
+slot print_timing: id  0 | task 0 | n_gen =    100, tg =   4.03 t/s, tg_3s =   4.07 t/s
+slot print_timing: id  0 | task 0 | n_gen =    113, tg =   4.03 t/s, tg_3s =   4.02 t/s
+slot print_timing: id  0 | task 0 | n_gen =    124, tg =   3.96 t/s, tg_3s =   3.34 t/s
+slot print_timing: id  0 | task 0 | n_gen =    139, tg =   4.04 t/s, tg_3s =   4.83 t/s
+slot print_timing: id  0 | task 0 | n_gen =    156, tg =   4.16 t/s, tg_3s =   5.55 t/s
+slot print_timing: id  0 | task 0 | n_gen =    172, tg =   4.24 t/s, tg_3s =   5.23 t/s
+slot print_timing: id  0 | task 0 | n_gen =    189, tg =   4.33 t/s, tg_3s =   5.45 t/s
+slot print_timing: id  0 | task 0 | n_gen =    204, tg =   4.35 t/s, tg_3s =   4.69 t/s
+slot print_timing: id  0 | task 0 | n_gen =    217, tg =   4.34 t/s, tg_3s =   4.20 t/s
+slot print_timing: id  0 | task 0 | n_gen =    234, tg =   4.41 t/s, tg_3s =   5.49 t/s
+slot print_timing: id  0 | task 0 | n_gen =    250, tg =   4.46 t/s, tg_3s =   5.20 t/s
+slot print_timing: id  0 | task 0 | n_gen =    266, tg =   4.49 t/s, tg_3s =   5.12 t/s
+slot print_timing: id  0 | task 0 | n_gen =    283, tg =   4.55 t/s, tg_3s =   5.62 t/s
+slot print_timing: id  0 | task 0 | n_gen =    301, tg =   4.61 t/s, tg_3s =   5.94 t/s
+slot print_timing: id  0 | task 0 | n_gen =    316, tg =   4.62 t/s, tg_3s =   4.82 t/s
+slot print_timing: id  0 | task 0 | n_gen =    328, tg =   4.59 t/s, tg_3s =   3.82 t/s
+slot print_timing: id  0 | task 0 | n_gen =    340, tg =   4.56 t/s, tg_3s =   3.99 t/s
+slot print_timing: id  0 | task 0 | n_gen =    353, tg =   4.55 t/s, tg_3s =   4.18 t/s
+slot print_timing: id  0 | task 0 | n_gen =    367, tg =   4.55 t/s, tg_3s =   4.58 t/s
+slot print_timing: id  0 | task 0 | n_gen =    380, tg =   4.53 t/s, tg_3s =   4.15 t/s
+slot print_timing: id  0 | task 0 | n_gen =    393, tg =   4.52 t/s, tg_3s =   4.09 t/s
+slot print_timing: id  0 | task 0 | n_gen =    404, tg =   4.49 t/s, tg_3s =   3.65 t/s
+slot print_timing: id  0 | task 0 | n_gen =    415, tg =   4.46 t/s, tg_3s =   3.67 t/s
+slot print_timing: id  0 | task 0 | n_gen =    430, tg =   4.47 t/s, tg_3s =   4.79 t/s
+slot print_timing: id  0 | task 0 | n_gen =    445, tg =   4.49 t/s, tg_3s =   4.99 t/s
+slot print_timing: id  0 | task 0 | n_gen =    460, tg =   4.49 t/s, tg_3s =   4.67 t/s
+slot print_timing: id  0 | task 0 | n_gen =    476, tg =   4.51 t/s, tg_3s =   5.19 t/s
+slot print_timing: id  0 | task 0 | n_gen =    492, tg =   4.53 t/s, tg_3s =   5.28 t/s
+slot print_timing: id  0 | task 0 | n_gen =    505, tg =   4.52 t/s, tg_3s =   3.98 t/s
+slot print_timing: id  0 | task 0 | n_gen =    518, tg =   4.51 t/s, tg_3s =   4.23 t/s
+slot print_timing: id  0 | task 0 | n_gen =    535, tg =   4.54 t/s, tg_3s =   5.56 t/s
+slot print_timing: id  0 | task 0 | n_gen =    550, tg =   4.54 t/s, tg_3s =   4.71 t/s
+slot print_timing: id  0 | task 0 | n_gen =    565, tg =   4.55 t/s, tg_3s =   4.95 t/s
+slot print_timing: id  0 | task 0 | n_gen =    580, tg =   4.56 t/s, tg_3s =   4.76 t/s
+slot print_timing: id  0 | task 0 | n_gen =    595, tg =   4.57 t/s, tg_3s =   4.94 t/s
+[GIN] 2026/12/21 - 09:15:04 | 500 |    2m40s |      10.42.1.53 | POST     &quot;/api/chat&quot;
+srv          stop: cancel task, id_task = 0
+slot      release: id  0 | task 0 | stop processing: n_tokens = 2649, truncated = 0
 srv  update_slots: all slots are idle
-[GIN] 2026/12/21 - 08:47:44 | 200 |    2m20s |      10.42.1.48 | POST     &quot;/api/chat&quot;
-[GIN] 2026/12/21 - 08:50:54 | 200 | 137.788µs |       127.0.0.1 | HEAD     &quot;/&quot;
-[GIN] 2026/12/21 - 08:50:57 | 200 |    3.34s |       127.0.0.1 | POST     &quot;/api/pull&quot;
+[GIN] 2026/12/21 - 12:05:38 | 200 |      1ms |       127.0.0.1 | HEAD     &quot;/&quot;
+[GIN] 2026/12/21 - 12:05:40 | 200 |    1.88s |       127.0.0.1 | POST     &quot;/api/pull&quot;
 
 ## Recommended CD fix
 Replace `.github/mcp/failing-deployment.yaml` with a valid pullable image.
@@ -395,31 +386,24 @@ Keep `simulate_failure=false` by default unless testing the intentional failure 
 The deployment or workflow result is not safe to approve without fixes.
 
 ## Ollama AI assessment
-It looks like you&#x27;re working with a machine learning model, possibly related to text generation or slot operations. The output provides detailed information about a Pod running on a Kubernetes cluster.
+The output you provided appears to be from a server that is processing text generation tasks, likely for a chatbot or similar AI application. Here&#x27;s a breakdown of the information contained in the output:
 
-Here&#x27;s a summary of the key details:
+1. **Task Execution and Progress:**
+   - **Prompt Processing**: This indicates the initial processing time for the prompt, taking 27.09 seconds for 75.61 tokens per second.
+   - **Sampler Initialization**: It took 0.40 milliseconds to initialize the sampler with 2050 tokens.
+   - **Generation Progress**: The task has completed 100 out of 1000 tokens, achieving a throughput of 4.03 tokens per second over 3 seconds, which was 4.07 tokens per second in the last 3 seconds.
 
-- **Pod Name**: `slot`
-- **Port**: 11434, HTTP
-- **Host Port**: 0, HTTP
-- **State**: Running, Started
-- **Ready**: True
-- **Restart Count**: 0
-- **Environment**: None
-- **Conditions**: Pod is ready to start containers, initialized, ready, and containers are ready.
-- **Volumes**: Contains two volumes:
-  - `ollama-data`: A temporary directory that shares a pod&#x27;s lifetime.
-  - `kube-api-access-mtzpc`: A Projected volume containing a ConfigMap named `kube-root-ca.crt`.
-- **QoS Class**: BestEffort
-- **Node-Selectors**: None
-- **Tolerations**: 
-  - `node.kubernetes.io/not-ready:NoExecute op=Exists for 300s`
-  - `node.kubernetes.io/unreachable:NoExecute op=Exists for 300s`
+2. **Task Progress and Completion:**
+   - The task has completed 189 out of 204 tokens, achieving 4.33 tokens per second over 3 seconds, 4.83 tokens per second in the last 3 seconds, and 4.69 tokens per second in the last 3 seconds.
+   - The task has completed 283 out of 301 tokens, achieving 4.55 tokens per second over 3 seconds, 4.18 tokens per second in the last 3 seconds, and 4.53 tokens per second in the last 3 seconds.
+   - The task has completed 505 out of 518 tokens, achieving 4.52 tokens per second over 3 seconds, 4.23 tokens per second in the last 3 seconds, and 4.51 tokens per second in the last 3 seconds.
 
-The logs show that the Pod is running and starting as expected. The Pod is processing a task using a slot-based operation with parameters for slot operation, operator, and prompt processing. The logs indicate that the slot operation is initializing, processing a prompt, and generating text using a slot-based approach.
+3. **Final Generation and Completion:**
+   - The task has completed 595 out of 618 tokens, achieving 4.57 tokens per second over 3 seconds, 4.94 tokens per second in the last 3 seconds, and 4.56 tokens per second in the last 3 seconds.
+   - The task has completed 618 out of 635 tokens, achieving 4.57 tokens per second over 3 seconds, 4.94 tokens per second in the last 3 seconds, and 4.56 tokens per second in the last 3 seconds.
 
-If you need further assistance or have specific questions about the Pod, please let me know!</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/50767129971">View GitHub Actions run</a></p>
+The server appears to be processing text generation tasks efficiently, with the task completing within expected timeframes and with high throughput. The task execution shows an improvement in throughput as the task progresses, which is typical of parallel or batch processing. The server is likely running a server-side application that manages and processes such tasks.</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/50796572239">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
