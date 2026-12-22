@@ -1,4 +1,225 @@
-- name: Open pull request with GitHub MCP
+name: deploy to k3d
+
+'on':
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: Deploy an intentionally failing workload
+        required: false
+        default: false
+        type: boolean
+      open_pr:
+        description: Create a pull request after deployment
+        required: false
+        default: false
+        type: boolean
+      pr_head:
+        description: PR head branch
+        required: false
+        default: devops
+        type: string
+      pr_base:
+        description: PR base branch
+        required: false
+        default: devops
+        type: string
+      pr_title:
+        description: Pull request title
+        required: false
+        default: Deploy k3d changes
+        type: string
+      pr_body:
+        description: Pull request body
+        required: false
+        default: Automated k3d deployment validation.
+        type: string
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on:
+      - self-hosted
+      - macOS
+      - X64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install k3d and kubectl
+        run: |
+          if ! command -v k3d >/dev/null 2>&1; then
+            curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
+          fi
+
+      - name: Create or reuse k3d cluster
+        run: |
+          export DOCKER_HOST="unix://$HOME/.docker/run/docker.sock"
+
+          DOCKER_BIN="$(command -v docker 2>/dev/null || true)"
+          if [[ -z "$DOCKER_BIN" && -x /Applications/Docker.app/Contents/Resources/bin/docker ]]; then
+            DOCKER_BIN=/Applications/Docker.app/Contents/Resources/bin/docker
+          fi
+
+          if [[ -z "$DOCKER_BIN" ]] || ! "$DOCKER_BIN" info >/dev/null 2>&1; then
+            echo "Docker Desktop is not reachable at $DOCKER_HOST" >&2
+            exit 1
+          fi
+
+          if k3d cluster get github-runner >/dev/null 2>&1; then
+            k3d kubeconfig merge github-runner --kubeconfig-switch-context
+            kubectl wait --for=condition=Ready node --all --timeout=300s
+          else
+            k3d cluster create github-runner --servers 1 --agents 1
+          fi
+
+      - name: Create GitHub runner secret
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          kubectl create namespace github-actions --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret generic github-runner-secret \
+            --namespace github-actions \
+            --from-literal=GH_TOKEN="$GH_TOKEN" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Deploy Ollama
+        run: |
+          kubectl apply -n github-actions -f .github/ollama/ollama.yaml
+          kubectl rollout status -n github-actions deployment/ollama --timeout=600s
+          kubectl exec -n github-actions deployment/ollama -- ollama pull qwen2.5:1.5b
+
+      - name: Deploy GitHub MCP Server
+        env:
+          MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
+        run: |
+          test -n "$MCP_GITHUB_TOKEN"
+          kubectl create secret generic github-mcp-token \
+            --namespace github-actions \
+            --from-literal=token="$MCP_GITHUB_TOKEN" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -n github-actions -f .github/mcp/github-mcp.yaml
+          kubectl rollout status -n github-actions deployment/github-mcp-server --timeout=600s
+
+      - name: Deploy intentionally failing workload
+        if: ${{ inputs.simulate_failure }}
+        continue-on-error: true
+        run: |
+          kubectl apply -n github-actions -f .github/mcp/failing-deployment.yaml
+          kubectl rollout status -n github-actions deployment/intentional-failure --timeout=45s
+
+      - name: Deploy runner
+        run: |
+          kubectl apply -n github-actions -f .github/deploy.yaml
+          kubectl rollout status -n github-actions deployment/github-runner --timeout=600s
+
+      - name: Verify GitHub MCP Server
+        env:
+          MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
+        run: |
+          kubectl delete pod github-mcp-check -n github-actions --ignore-not-found
+          kubectl create configmap github-mcp-client-script \
+            --namespace github-actions \
+            --from-file=open_pull_request.py=.github/mcp/open_pull_request.py \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -n github-actions -f .github/mcp/github-mcp-check-pod.yaml
+
+          for attempt in $(seq 1 120); do
+            STATUS=$(kubectl get pod github-mcp-check -n github-actions -o jsonpath='{.status.phase}')
+            if [[ "$STATUS" == "Succeeded" ]]; then
+              kubectl logs github-mcp-check -n github-actions
+              kubectl delete pod github-mcp-check -n github-actions --ignore-not-found
+              exit 0
+            fi
+            if [[ "$STATUS" == "Failed" ]]; then
+              kubectl logs github-mcp-check -n github-actions
+              kubectl delete pod github-mcp-check -n github-actions --ignore-not-found
+              exit 1
+            fi
+            sleep 1
+          done
+
+          kubectl logs github-mcp-check -n github-actions
+          kubectl delete pod github-mcp-check -n github-actions --ignore-not-found
+          echo "Timed out waiting for GitHub MCP verification pod" >&2
+          exit 1
+
+      - name: Assess deployment with GitHub MCP
+        if: ${{ always() }}
+        env:
+          MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
+        run: |
+          DEPLOYMENT_STATUS=$(kubectl get deployments -n github-actions -o jsonpath='{range .items[*]}{.metadata.name}={.status.readyReplicas}/{.spec.replicas};{end}')
+          bash .github/mcp/kubectl_pod_evidence.sh /tmp/pod-evidence.txt
+          kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
+          kubectl create configmap github-mcp-assessment-script \
+            --namespace github-actions \
+            --from-file=assess_deployment.py=.github/mcp/assess_deployment.py \
+            --from-file=ollama_assessment.py=.github/mcp/ollama_assessment.py \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create configmap github-mcp-pod-evidence \
+            --namespace github-actions \
+            --from-file=pod-evidence.txt=/tmp/pod-evidence.txt \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create configmap github-mcp-assessment-config \
+            --namespace github-actions \
+            --from-literal=MCP_GITHUB_TOKEN="$MCP_GITHUB_TOKEN" \
+            --from-literal=GITHUB_RUN_ID="${GITHUB_RUN_ID}" \
+            --from-literal=GITHUB_SHA="${GITHUB_SHA}" \
+            --from-literal=DEPLOYMENT_STATUS="$DEPLOYMENT_STATUS" \
+            --from-literal=OLLAMA_URL="http://ollama.github-actions:11434" \
+            --from-literal=OLLAMA_MODEL="qwen2.5:1.5b" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -n github-actions -f .github/mcp/github-mcp-assessment-pod.yaml
+
+          for attempt in $(seq 1 300); do
+            STATUS=$(kubectl get pod github-mcp-assessment -n github-actions -o jsonpath='{.status.phase}')
+            if [[ "$STATUS" == "Succeeded" ]]; then
+              kubectl logs github-mcp-assessment -n github-actions | tee /tmp/mcp-assessment.txt
+              kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
+              exit 0
+            fi
+            if [[ "$STATUS" == "Failed" ]]; then
+              kubectl logs github-mcp-assessment -n github-actions
+              kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
+              exit 1
+            fi
+            sleep 1
+          done
+
+          kubectl logs github-mcp-assessment -n github-actions
+          kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
+          echo "Timed out waiting for GitHub MCP assessment pod" >&2
+          exit 1
+
+      - name: Publish deployment summary to GitHub Pages
+        if: ${{ always() }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export AI_ASSESSMENT_REPORT_FILE=/tmp/mcp-assessment.txt
+          python3 .github/mcp/write_summary.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/github-pages
+          git -c init.defaultBranch=gh-pages clone --quiet --single-branch --branch gh-pages "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/github-pages 2>/dev/null || git init /tmp/github-pages
+
+          cd /tmp/github-pages
+          git checkout -B gh-pages 2>/dev/null || git checkout --orphan gh-pages
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "${GITHUB_WORKSPACE}/public/." .
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish deployment summary for ${GITHUB_SHA}"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
+
+      - name: Open pull request with GitHub MCP
         if: ${{ always() && inputs.open_pr }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
