@@ -32,8 +32,7 @@ SAFE, NOT SAFE, or UNKNOWN
 - Clear, jargon-free explanation of why the failure or misconfiguration occurred.
 
 ### Step-by-Step Remediation
-- 1. ...
-- 2. ...
+- Provide explicit, numbered steps and exact YAML or configuration code snippets showing how to fix the issue.
 
 ### Pod Findings & Event Summary
 - Concise bullet points of relevant pod states, exit codes, and event messages.

@@ -20,7 +20,8 @@ spec:
           args:
             - http
             - --port=8082
-            - --toolsets=actions,repos,pull_requests
+
+            - --toolsets=actions,repos,pull_requests,files
           env:
             - name: GITHUB_PERSONAL_ACCESS_TOKEN
               valueFrom:

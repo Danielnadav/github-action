@@ -99,10 +99,10 @@ def main():
     safe = not unsafe
 
     remediation = ""
-    if "ghcr.io/example/does-not-exist:invalid" in pod_evidence:
+    if "ghcr.io/example/does-not-exist:invalid" in pod_evidence or "ImagePullBackOff" in pod_evidence or "ErrImagePull" in pod_evidence:
         remediation = "\n".join([
             "## Recommended CD fix",
-            "Replace `.github/mcp/failing-deployment.yaml` with a valid pullable image.",
+            "The deployment failed due to an image pull error. Update the image in your manifest or chart to a valid image:",
             "",
             "```yaml",
             "image: busybox:1.36",
@@ -110,6 +110,24 @@ def main():
             "```",
             "",
             "Keep `simulate_failure=false` by default unless testing the intentional failure path.",
+            "",
+        ])
+    elif "CrashLoopBackOff" in pod_evidence or "Error" in pod_evidence:
+        remediation = "\n".join([
+            "## Recommended CD fix",
+            "The container is crashing on startup. Check application logs or adjust command/args.",
+            "",
+            "```yaml",
+            "command: [\"sh\", \"-c\", \"while true; do sleep 3600; done\"]",
+            "```",
+            "",
+        ])
+    elif not safe:
+        remediation = "\n".join([
+            "## Recommended Remediation",
+            "1. Inspect the failed workflow run logs using `get_job_logs`.",
+            "2. Check pod events and describe output using kubectl evidence.",
+            "3. Submit a patch via pull request fixing the misconfiguration.",
             "",
         ])
 
