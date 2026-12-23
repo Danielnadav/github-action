@@ -222,18 +222,17 @@ jobs:
       - name: Open pull request with GitHub MCP
         if: ${{ always() && inputs.open_pr }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
-          PR_HEAD: ${{ inputs.pr_head || format('ai-review/{0}', github.run_id) }}
-          PR_BASE: ${{ inputs.pr_base || 'master' }}
-          PR_TITLE: ${{ inputs.pr_title || format('Deployment review required for run {0}', github.run_id) }}
-          PR_BODY: ${{ inputs.pr_body || 'Automated PR created due to failing or unhealthy pods in Kubernetes cluster.' }}
+          PR_HEAD: "ai-review/${{ github.run_id }}"
+          PR_BASE: ${{ inputs.pr_base }}
+          PR_TITLE: "Deployment review required for run ${{ github.run_id }}"
+          PR_BODY: "Automated PR created due to failing or unhealthy pods in Kubernetes cluster."
         run: |
           if [[ "$PR_HEAD" == "$PR_BASE" ]]; then
             echo "PR head and base must be different branches" >&2
             exit 1
           fi
-          if ! gh api "repos/${GITHUB_REPOSITORY}/branches/${PR_BASE}" >/dev/null 2>&1; then
+          if ! gh api "repos/Danielnadav/github-action/branches/$PR_BASE" >/dev/null 2>&1; then
             echo "Base branch '$PR_BASE' does not exist" >&2
             exit 1
           fi
