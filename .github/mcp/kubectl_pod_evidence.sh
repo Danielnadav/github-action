@@ -16,5 +16,9 @@ while IFS= read -r pod; do
   printf '\n### Pod: %s\n' "$pod" >> "$REPORT_FILE"
   kubectl describe pod "$pod" -n "$NAMESPACE" | tail -n 35 >> "$REPORT_FILE" || true
   printf '\n--- recent logs ---\n' >> "$REPORT_FILE"
-  kubectl logs "$pod" -n "$NAMESPACE" --tail=50 --all-containers=true >> "$REPORT_FILE" 2>&1 || true
+  if [[ "$pod" == ollama* ]]; then
+    echo "[Ollama engine logs omitted from evidence to keep prompt clean]" >> "$REPORT_FILE"
+  else
+    kubectl logs "$pod" -n "$NAMESPACE" --tail=50 --all-containers=true >> "$REPORT_FILE" 2>&1 || true
+  fi
 done < <(kubectl get pods -n "$NAMESPACE" -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}')

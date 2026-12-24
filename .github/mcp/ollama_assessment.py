@@ -20,8 +20,7 @@ def main():
 
     prompt = f"""You are an expert Kubernetes and DevOps incident responder.
 
-
-Analyze the deployment status and pod evidence below. Output ONLY a concise, structured incident report in English using EXACTLY this Markdown format. Do NOT include conversational filler, meta-commentary, or token generation stats.
+Analyze the deployment status and pod evidence below and provide a concise, clear, and structured assessment in exactly this Markdown format:
 
 ### Severity
 CRITICAL, WARNING, or INFO
