@@ -222,6 +222,7 @@ jobs:
       - name: Open pull request with GitHub MCP
         if: ${{ always() && inputs.open_pr }}
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
           PR_HEAD: "ai-review/${{ github.run_id }}"
           PR_BASE: ${{ inputs.pr_base }}
@@ -236,6 +237,11 @@ jobs:
             echo "Base branch '$PR_BASE' does not exist" >&2
             exit 1
           fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$PR_HEAD"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$PR_HEAD" --force
 
           kubectl delete pod github-mcp-pr -n github-actions --ignore-not-found
           kubectl create configmap github-mcp-client-script \
