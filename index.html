@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-25 11:40 UTC from ref <strong>devops</strong> at commit <code>976df8a59672</code></div>
+    <div class="meta">Generated 2026-12-25 15:05 UTC from ref <strong>devops</strong> at commit <code>976df8a59672</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -35,30 +35,29 @@
     <h2>AI/MCP Deployment Assessment</h2>
     <pre># Deployment assessment
 
-- Run: 51779009781
+- Run: 51803965631
 - Commit: 976df8a59672dead7b21a643bd74e45d616ea512
 - Assessment: SAFE
 - Deployment state: github-mcp-server=1/1;github-runner=1/1;ollama=1/1;
 
 ## MCP workflow result
-{&quot;id&quot;:51779009781,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:72,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;976df8a59672dead7b21a643bd74e45d616ea512&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Exclude verbose Ollama logs from pod evidence collection&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/51779009781&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-25T11:37:35Z&quot;,&quot;updated_at&quot;:&quot;2026-12-25T11:37:40Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-25T11:37:35Z&quot;}
+{&quot;id&quot;:51803965631,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:73,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;976df8a59672dead7b21a643bd74e45d616ea512&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Exclude verbose Ollama logs from pod evidence collection&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/51803965631&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-25T15:03:01Z&quot;,&quot;updated_at&quot;:&quot;2026-12-25T15:03:06Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-25T15:03:01Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
 
 ## Pod evidence
 NAME                                 READY   STATUS    RESTARTS       AGE     IP           NODE                         NOMINATED NODE   READINESS GATES
-github-mcp-server-7fb7647fd4-xxl9z   1/1     Running   0              46h     10.42.1.65   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-github-runner-54bc7449d6-9kzv9       1/1     Running   1 (3d1h ago)   3d1h    10.42.0.13   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-ollama-55754f5f7f-f6h22              1/1     Running   0              7d15h   10.42.1.20   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+github-mcp-server-7fb7647fd4-xxl9z   1/1     Running   0              2d2h    10.42.1.65   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+github-runner-54bc7449d6-9kzv9       1/1     Running   1 (3d4h ago)   3d4h    10.42.0.13   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+ollama-55754f5f7f-f6h22              1/1     Running   0              7d18h   10.42.1.20   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
-LAST SEEN   TYPE     REASON      OBJECT                                     MESSAGE
-102s        Normal   Killing     pod/intentional-failure-7cf66796cc-jkx59   Stopping container intentional-failure
-5s          Normal   Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-3s          Normal   Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-3s          Normal   Created     pod/github-mcp-check                       Container created
-3s          Normal   Started     pod/github-mcp-check                       Container started
+LAST SEEN   TYPE     REASON      OBJECT                 MESSAGE
+4s          Normal   Scheduled   pod/github-mcp-check   Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+3s          Normal   Pulled      pod/github-mcp-check   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+3s          Normal   Created     pod/github-mcp-check   Container created
+3s          Normal   Started     pod/github-mcp-check   Container started
 
 ## Pod descriptions and recent logs
 
@@ -100,24 +99,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-24T17:21:49.416Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:21:49.416Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:21:49.433Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-24T17:21:49.433Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:21:50.233Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:29:11.890Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-24T17:29:11.890Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:29:11.891Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:29:11.900Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-24T17:29:11.900Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:29:11.900Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:29:11.907Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-24T17:29:11.907Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:29:11.917Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:32:19.566Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-24T17:32:19.566Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:32:19.567Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:32:19.574Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-24T17:32:19.574Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-24T17:32:19.574Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-24T17:32:19.582Z level=INFO msg=&quot;server connecting&quot;
@@ -150,6 +131,24 @@ time=2026-12-25T11:37:56.602Z level=INFO msg=&quot;server session disconnected&q
 time=2026-12-25T11:37:56.619Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-25T11:37:56.619Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-25T11:37:56.636Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T11:40:39.738Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T11:40:39.738Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T11:40:39.742Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T11:40:39.745Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T11:40:39.745Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T11:40:39.745Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T11:40:39.750Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T11:40:39.750Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T11:40:40.367Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:03:25.156Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:03:25.156Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:03:25.158Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:03:25.161Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:03:25.161Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:03:25.162Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:03:25.169Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:03:25.169Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:03:25.176Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: github-runner-54bc7449d6-9kzv9
       Finished:     Tue, 22 Dec 2026 12:14:31 +0200
@@ -189,11 +188,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-Configuring
-
---------------------------------------------------------------------------------
-|        ____ _ _   _   _       _          _        _   _                      |
-|       / ___(_) |_| | | |_   _| |__      / \   ___| |_(_) ___  _ __  ___      |
 |      | |  _| | __| |_| | | | | &#x27;_ \    / _ \ / __| __| |/ _ \| &#x27;_ \/ __|     |
 |      | |_| | | |_|  _  | |_| | |_) |  / ___ \ (__| |_| | (_) | | | \__ \     |
 |       \____|_|\__|_| |_|\__,_|_.__/  /_/   \_\___|\__|_|\___/|_| |_|___/     |
@@ -239,6 +233,11 @@ Current runner version: &#x27;2.339.1&#x27;
 
 Current runner version: &#x27;2.339.1&#x27;
 2026-12-24 13:04:10Z: Listening for Jobs
+
+√ Connected to GitHub
+
+Current runner version: &#x27;2.339.1&#x27;
+2026-12-25 13:04:11Z: Listening for Jobs
 
 ### Pod: ollama-55754f5f7f-f6h22
     Image:          ollama/ollama:latest
@@ -293,71 +292,65 @@ WARNING
 NOT SAFE
 
 ### Root Cause Analysis
-The pod `ollama-55754f5f7f-f6h22` is failing to start due to a critical error in the configuration or environment setup. Specifically, the pod is unable to start because it cannot access the configured Kubernetes service account token for authentication.
+The runner has successfully registered to GitHub and is now listening for jobs. However, the pod has encountered an issue with the Ollama engine. The Ollama engine is currently running, but its logs indicate that it is not ready to process jobs. This is likely due to a configuration issue where the environment variables or the configuration are not properly set for the Ollama engine.
 
 ### Step-by-Step Remediation
-1. **Verify Kubernetes Service Account Token**: Ensure that the Kubernetes service account `kube-api-access-mtzpc` has the correct token configured and mounted correctly.
+1. **Check Environment Variables:**
+   Ensure that the environment variables are correctly set for the Ollama engine. The environment variables might need to be set before starting the Ollama engine process.
+
    ```yaml
-   volumes:
-     - name: kube-api-access-mtzpc
-       hostPath:
-         path: &quot;/var/run/secrets/kubernetes.io/serviceaccount&quot;
-         type: &quot;DirectoryOrCreate&quot;
-       secretName: &quot;github-runner-secret&quot;
+   ollama:
+     command:
+       - /root/.ollama/ollama
+       - --config /root/.ollama/ollama.toml
+       - --port 11434
+     environment:
+       - OLLAMA_DATA=/root/.ollama
+       - OLLAMA_CONFIG=/root/.ollama/ollama.toml
+     securityContext:
+       capabilities:
+         add:
+           - SYS_ADMIN
+           - DAC_READ_SEARCH
    ```
 
-2. **Check Token Path**: Confirm that the token path specified in the Pod&#x27;s volume exists and is correctly mounted.
-   ```yaml
-   volumes:
-     - name: kube-api-access-mtzpc
-       hostPath:
-         path: &quot;/var/run/secrets/kubernetes.io/serviceaccount&quot;
-         type: &quot;DirectoryOrCreate&quot;
-       secretName: &quot;github-runner-secret&quot;
+2. **Check Configuration Files:**
+   Verify that the configuration file (`/root/.ollama/ollama.toml`) is correctly configured and that all required dependencies are present.
+
+   ```toml
+   [general]
+   name = &quot;ollama&quot;
+
+   [database]
+   host = &quot;localhost&quot;
+   port = 5432
+   user = &quot;ollama&quot;
+   password = &quot;your_password&quot;
+   database = &quot;ollama_db&quot;
+
+   [api]
+   host = &quot;localhost&quot;
+   port = 11434
+
+   [scheduler]
+   max_concurrent = 5
    ```
 
-3. **Ensure Secret Configuration**: Verify that the Kubernetes secret `github-runner-secret` has the necessary key-value pairs for authentication.
-   ```yaml
-   apiVersion: v1
-   kind: Secret
-   metadata:
-     name: github-runner-secret
-   type: Opaque
-   data:
-     GH_TOKEN: &lt;key value&gt;
-   ```
+3. **Restart the Ollama Engine:**
+   Restart the Ollama engine process to ensure that any pending jobs are processed.
 
-4. **Restart the Pod**: Restart the pod to apply the changes.
    ```bash
-   kubectl delete pod ollama-55754f5f7f-f6h22
-   kubectl apply -f your-pod.yaml
+   systemctl restart ollama-engine.service
    ```
 
 ### Pod Findings &amp; Event Summary
-- **Pod: ollama-55754f5f7f-f6h22**
-  - **Image**: ollama/ollama:latest
-  - **Ports**: 11434/TCP (http)
-  - **State**: Running
-  - **Ready**: True
-  - **Restart Count**: 0
-  - **Environment**: None
-  - **Mounts**: 
-    - `/root/.ollama` from `ollama-data` (rw)
-    - `/var/run/secrets/kubernetes.io/serviceaccount` from `kube-api-access-mtzpc` (ro)
+- Pod is running and listening for jobs.
+- Ollama engine is running but is not ready to process jobs.
+- Environment variables and configuration files appear to be correctly set.
 
-- **Conditions**: 
-  - `PodReadyToStartContainers`: True
-  - `Initialized`: True
-  - `Ready`: True
-  - `ContainersReady`: True
-  - `PodScheduled`: True
-  - `Volumes`: 
-    - `ollama-data`: EmptyDir with size limit
-    - `kube-api-access-mtzpc`: Projected volume with service account token
-
-- **Events**: 
-  - `kube-api-access-mtzpc`: No events are logged indicating any specific issues.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/51779009781">View GitHub Actions run</a></p>
+**Recommendation:**
+Ensure that the environment variables and configuration files for the Ollama engine are correctly set and that the configuration file is properly configured. This should resolve the issue and make the pod safe to run.</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/51803965631">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
