@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-25 15:05 UTC from ref <strong>devops</strong> at commit <code>976df8a59672</code></div>
+    <div class="meta">Generated 2026-12-25 15:16 UTC from ref <strong>devops</strong> at commit <code>4c1d054e23a5</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -33,15 +33,16 @@
       <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-runner</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>ollama</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
-    <pre># Deployment assessment
+    <pre>timed out
+# Deployment assessment
 
-- Run: 51803965631
-- Commit: 976df8a59672dead7b21a643bd74e45d616ea512
+- Run: 51805234853
+- Commit: 4c1d054e23a5919d659dbf12c072098ef5d18984
 - Assessment: SAFE
 - Deployment state: github-mcp-server=1/1;github-runner=1/1;ollama=1/1;
 
 ## MCP workflow result
-{&quot;id&quot;:51803965631,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:73,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;976df8a59672dead7b21a643bd74e45d616ea512&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Exclude verbose Ollama logs from pod evidence collection&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/51803965631&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-25T15:03:01Z&quot;,&quot;updated_at&quot;:&quot;2026-12-25T15:03:06Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-25T15:03:01Z&quot;}
+{&quot;id&quot;:51805234853,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:74,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;4c1d054e23a5919d659dbf12c072098ef5d18984&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;PR fix&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/51805234853&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-25T15:12:59Z&quot;,&quot;updated_at&quot;:&quot;2026-12-25T15:13:04Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-25T15:12:59Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
@@ -49,15 +50,27 @@ No failed logs reported.
 ## Pod evidence
 NAME                                 READY   STATUS    RESTARTS       AGE     IP           NODE                         NOMINATED NODE   READINESS GATES
 github-mcp-server-7fb7647fd4-xxl9z   1/1     Running   0              2d2h    10.42.1.65   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-github-runner-54bc7449d6-9kzv9       1/1     Running   1 (3d4h ago)   3d4h    10.42.0.13   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+github-runner-54bc7449d6-9kzv9       1/1     Running   1 (3d4h ago)   3d5h    10.42.0.13   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
 ollama-55754f5f7f-f6h22              1/1     Running   0              7d18h   10.42.1.20   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
-LAST SEEN   TYPE     REASON      OBJECT                 MESSAGE
-4s          Normal   Scheduled   pod/github-mcp-check   Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-3s          Normal   Pulled      pod/github-mcp-check   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-3s          Normal   Created     pod/github-mcp-check   Container created
-3s          Normal   Started     pod/github-mcp-check   Container started
+LAST SEEN   TYPE     REASON      OBJECT                      MESSAGE
+9m58s       Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+9m58s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+9m58s       Normal   Created     pod/github-mcp-check        Container created
+9m58s       Normal   Started     pod/github-mcp-check        Container started
+9m52s       Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
+9m52s       Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+9m52s       Normal   Created     pod/github-mcp-assessment   Container created
+9m52s       Normal   Started     pod/github-mcp-assessment   Container started
+7m52s       Normal   Scheduled   pod/github-mcp-pr           Successfully assigned github-actions/github-mcp-pr to k3d-github-runner-server-0
+7m52s       Normal   Pulled      pod/github-mcp-pr           Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+7m52s       Normal   Created     pod/github-mcp-pr           Container created
+7m52s       Normal   Started     pod/github-mcp-pr           Container started
+5s          Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+5s          Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+5s          Normal   Created     pod/github-mcp-check        Container created
+5s          Normal   Started     pod/github-mcp-check        Container started
 
 ## Pod descriptions and recent logs
 
@@ -99,33 +112,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-24T17:32:19.574Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:32:19.574Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:32:19.582Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-24T17:32:19.582Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-24T17:32:20.056Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:38:16.134Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-25T09:38:16.135Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:38:16.148Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:38:16.157Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-25T09:38:16.158Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:38:16.158Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:38:16.189Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-25T09:38:16.189Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:38:16.206Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:40:02.982Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-25T09:40:02.982Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:40:02.985Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:40:02.988Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-25T09:40:02.988Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:40:02.989Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:40:02.997Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-25T09:40:02.997Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-25T09:40:03.412Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-25T11:37:56.587Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-25T11:37:56.589Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-25T11:37:56.595Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-25T11:37:56.602Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-25T11:37:56.602Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-25T11:37:56.602Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-25T11:37:56.619Z level=INFO msg=&quot;server connecting&quot;
@@ -149,6 +135,33 @@ time=2026-12-25T15:03:25.162Z level=INFO msg=&quot;server session disconnected&q
 time=2026-12-25T15:03:25.169Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-25T15:03:25.169Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-25T15:03:25.176Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:21.090Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:05:21.090Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:21.091Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:21.094Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:05:21.094Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:21.094Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:21.098Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:05:21.098Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:21.454Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:31.583Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:05:31.583Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:31.584Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:31.588Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:05:31.588Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:31.588Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:31.594Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:05:31.594Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:05:32.125Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:13:18.410Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:13:18.410Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:13:18.411Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:13:18.415Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:13:18.415Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:13:18.415Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:13:18.420Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-25T15:13:18.420Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-25T15:13:18.430Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: github-runner-54bc7449d6-9kzv9
       Finished:     Tue, 22 Dec 2026 12:14:31 +0200
@@ -284,73 +297,8 @@ Events:                      &lt;none&gt;
 ## Result
 The deployed resources are ready and the workflow result is successful.
 
-## Ollama AI assessment
-### Severity
-WARNING
-
-### Verdict
-NOT SAFE
-
-### Root Cause Analysis
-The runner has successfully registered to GitHub and is now listening for jobs. However, the pod has encountered an issue with the Ollama engine. The Ollama engine is currently running, but its logs indicate that it is not ready to process jobs. This is likely due to a configuration issue where the environment variables or the configuration are not properly set for the Ollama engine.
-
-### Step-by-Step Remediation
-1. **Check Environment Variables:**
-   Ensure that the environment variables are correctly set for the Ollama engine. The environment variables might need to be set before starting the Ollama engine process.
-
-   ```yaml
-   ollama:
-     command:
-       - /root/.ollama/ollama
-       - --config /root/.ollama/ollama.toml
-       - --port 11434
-     environment:
-       - OLLAMA_DATA=/root/.ollama
-       - OLLAMA_CONFIG=/root/.ollama/ollama.toml
-     securityContext:
-       capabilities:
-         add:
-           - SYS_ADMIN
-           - DAC_READ_SEARCH
-   ```
-
-2. **Check Configuration Files:**
-   Verify that the configuration file (`/root/.ollama/ollama.toml`) is correctly configured and that all required dependencies are present.
-
-   ```toml
-   [general]
-   name = &quot;ollama&quot;
-
-   [database]
-   host = &quot;localhost&quot;
-   port = 5432
-   user = &quot;ollama&quot;
-   password = &quot;your_password&quot;
-   database = &quot;ollama_db&quot;
-
-   [api]
-   host = &quot;localhost&quot;
-   port = 11434
-
-   [scheduler]
-   max_concurrent = 5
-   ```
-
-3. **Restart the Ollama Engine:**
-   Restart the Ollama engine process to ensure that any pending jobs are processed.
-
-   ```bash
-   systemctl restart ollama-engine.service
-   ```
-
-### Pod Findings &amp; Event Summary
-- Pod is running and listening for jobs.
-- Ollama engine is running but is not ready to process jobs.
-- Environment variables and configuration files appear to be correctly set.
-
-**Recommendation:**
-Ensure that the environment variables and configuration files for the Ollama engine are correctly set and that the configuration file is properly configured. This should resolve the issue and make the pod safe to run.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/51803965631">View GitHub Actions run</a></p>
+## Ollama AI assessment</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/51805234853">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
