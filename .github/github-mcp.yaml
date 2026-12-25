@@ -20,7 +20,7 @@ spec:
           args:
             - http
             - --port=8082
-            - --toolsets=actions,repos
+            - --toolsets=actions,repos,issues
             - --read-only
           env:
             - name: GITHUB_PERSONAL_ACCESS_TOKEN

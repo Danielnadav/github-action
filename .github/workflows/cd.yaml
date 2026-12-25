@@ -220,7 +220,7 @@ jobs:
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
 
       - name: Open pull request with GitHub MCP
-        if: ${{ always() && inputs.open_pr }}
+        if: ${{ always() && (inputs.open_pr || job.status == 'failure') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
