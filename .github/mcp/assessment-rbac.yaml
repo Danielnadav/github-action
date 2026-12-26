@@ -21,4 +21,4 @@ subjects:
 roleRef:
   kind: ClusterRole
   name: mcp-remediator-role
-apiGroup: rbac.authorization.k8s.io
+  apiGroup: rbac.authorization.k8s.io
