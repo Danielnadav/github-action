@@ -164,8 +164,8 @@ def main():
         except Exception:
             pass
 
-        # Always update both deployment files to guarantee code fix diff shows up in PR
-        fixed_yaml = f"""apiVersion: apps/v1
+        # Always update .github/mcp/failing-deployment.yaml with the actual fix (changing non-existent-image:invalid -> busybox:1.36)
+        fix_yaml = f"""apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: intentional-failure
@@ -185,17 +185,12 @@ spec:
           image: busybox:1.36
           command: ["sh", "-c", "while true; do sleep 3600; done"]
           imagePullPolicy: IfNotPresent
-          # Autonomous MCP Fix Applied for Run ID: {RUN_ID}
+          # Remediated by Autonomous MCP Agent for Run ID: {RUN_ID}
 """
         try:
-            rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/mcp/failing-deployment.yaml", "message": f"Autonomous MCP fix: update failing-deployment.yaml for run {RUN_ID}", "content": fixed_yaml}}, 5)
+            rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/mcp/failing-deployment.yaml", "message": f"Fix image pull error in failing-deployment.yaml for run {RUN_ID}", "content": fix_yaml}}, 5)
         except Exception as e:
-            print(f"Failed to update failing-deployment.yaml via MCP: {e}", file=sys.stderr)
-
-        try:
-            rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/deploy.yaml", "message": f"Autonomous MCP fix: update deploy.yaml for run {RUN_ID}", "content": fixed_yaml}}, 5)
-        except Exception as e:
-            print(f"Failed to update deploy.yaml via MCP: {e}", file=sys.stderr)
+            print(f"Failed to update failing-deployment.yaml: {e}", file=sys.stderr)
 
         rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": f".github/reports/deployment-{RUN_ID}.md", "message": f"Add autonomous AI remediation report for run {RUN_ID}", "content": report}}, 6)
         
