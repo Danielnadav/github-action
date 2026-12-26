@@ -111,7 +111,7 @@ def main():
             "role": "user",
             "content": f"""You are an expert Kubernetes and DevOps incident responder with access to dynamic diagnostic tools (kubectl describe, kubectl logs, reading repository files).
 
-Analyze the deployment status and initial pod evidence below. If you need more specific pod descriptions, container logs, or repository configuration files to fully diagnose the issue, use the available tool calls before giving your final assessment.
+Analyze the deployment status and initial pod evidence below. Pay extremely close attention to container states, reason fields (such as ImagePullBackOff, CrashLoopBackOff, OOMKilled), and Kubernetes events. Do NOT hallucinate node toleration or node selector issues unless there is explicit event evidence stating a scheduling failure (FailedScheduling).
 
 Deployment status:
 {DEPLOYMENT_STATUS}
