@@ -184,6 +184,7 @@ spec:
         - name: intentional-failure
           image: busybox:1.36
           command: ["sh", "-c", "while true; do sleep 3600; done"]
+          imagePullPolicy: IfNotPresent
 """
             try:
                 rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/mcp/failing-deployment.yaml", "message": f"Autonomous MCP fix: update image to busybox:1.36 for run {RUN_ID}", "content": fixed_yaml}}, 5)
