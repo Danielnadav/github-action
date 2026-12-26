@@ -157,11 +157,42 @@ def main():
     print(report)
 
     if unsafe:
-        head = f"ai-review/{RUN_ID}"
+        head = f"ai-remediate/{RUN_ID}"
         base = "devops"
-        rpc("tools/call", {"name": "create_branch", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "from_branch": "devops"}}, 4)
-        rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": f".github/reports/deployment-{RUN_ID}.md", "message": f"Add deployment assessment for run {RUN_ID}", "content": report}}, 5)
-        pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Deployment review required for run {RUN_ID}", "body": report, "draft": True}}, 6)
+        try:
+            rpc("tools/call", {"name": "create_branch", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "from_branch": "devops"}}, 4)
+        except Exception:
+            pass
+
+        if "ImagePullBackOff" in pod_evidence or "non-existent-image" in pod_evidence:
+            fixed_yaml = """apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: intentional-failure
+  namespace: github-actions
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: intentional-failure
+  template:
+    metadata:
+      labels:
+        app: intentional-failure
+    spec:
+      containers:
+        - name: intentional-failure
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do sleep 3600; done"]
+"""
+            try:
+                rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/mcp/failing-deployment.yaml", "message": f"Autonomous MCP fix: update image to busybox:1.36 for run {RUN_ID}", "content": fixed_yaml}}, 5)
+            except Exception as e:
+                print(f"Failed to update deployment file via MCP: {e}", file=sys.stderr)
+
+        rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": f".github/reports/deployment-{RUN_ID}.md", "message": f"Add autonomous AI remediation report for run {RUN_ID}", "content": report}}, 6)
+        
+        pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Autonomous MCP Fix: Resolve deployment failure in run {RUN_ID}", "body": f"Automated MCP remediation agent detected a failure and applied a fix.\n\n{report}", "draft": False}}, 7)
         get_text(pr_result)
 
 

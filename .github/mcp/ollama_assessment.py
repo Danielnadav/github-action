@@ -109,11 +109,9 @@ def main():
     messages = [
         {
             "role": "user",
+            "content": f"""You are an expert Kubernetes and DevOps incident responder with access to dynamic diagnostic tools (kubectl describe, kubectl logs, reading repository files).
 
-            "content": f"""You are an expert Kubernetes and DevOps incident responder.
-
-
-CRITICAL INSTRUCTION: Examine the pod evidence below for any container failing with `ImagePullBackOff`, `ErrImagePull`, `CrashLoopBackOff`, or `OOMKilled`. If a container is failing to pull an invalid/non-existent image (such as `non-existent-image:invalid`), THAT is the root cause. Do NOT talk about secrets unless a secret error is explicitly causing a container crash.
+Analyze the deployment status and initial pod evidence below. Pay extremely close attention to container states, reason fields (such as ImagePullBackOff, CrashLoopBackOff, OOMKilled), and Kubernetes events. Do NOT hallucinate node toleration or node selector issues unless there is explicit event evidence stating a scheduling failure (FailedScheduling).
 
 Deployment status:
 {DEPLOYMENT_STATUS}
@@ -121,23 +119,18 @@ Deployment status:
 Initial pod evidence:
 {evidence[:12000]}
 
-
-Provide your final assessment in exactly this Markdown format:
+Provide your final assessment in exactly this Markdown format once you have gathered sufficient evidence:
 ### Severity
-
-CRITICAL or WARNING
+CRITICAL, WARNING, or INFO
 
 ### Verdict
-
-NOT SAFE
+SAFE, NOT SAFE, or UNKNOWN
 
 ### Root Cause Analysis
-
-- Explain clearly that a pod container failed due to an invalid image pull (e.g. `non-existent-image:invalid`).
+- Clear, jargon-free explanation of why the failure or misconfiguration occurred.
 
 ### Step-by-Step Remediation
-
-- Provide explicit, numbered steps and exact YAML to fix the image tag/name.
+- Provide explicit, numbered steps and exact YAML or configuration code snippets showing how to fix the issue.
 
 ### Pod Findings & Event Summary
 - Concise bullet points of relevant pod states, exit codes, and event messages.
