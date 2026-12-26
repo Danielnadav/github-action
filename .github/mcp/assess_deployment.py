@@ -192,7 +192,7 @@ spec:
         except Exception as e:
             print(f"Failed to update failing-deployment.yaml: {e}", file=sys.stderr)
 
-        rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": f".github/reports/deployment-{RUN_ID}.md", "message": f"Add autonomous AI remediation report for run {RUN_ID}", "content": report}}, 6)
+        # Do NOT create or commit the .md report file on the remediation branch so the PR only contains code diffs!
         
         pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Autonomous MCP Fix: Resolve deployment failure in run {RUN_ID}", "body": f"Automated MCP remediation agent detected a failure and applied a code fix.\n\n{report}", "draft": False}}, 7)
         get_text(pr_result)
