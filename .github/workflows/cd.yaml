@@ -155,6 +155,7 @@ jobs:
         env:
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
         run: |
+          kubectl apply -n github-actions -f .github/mcp/assessment-rbac.yaml
           DEPLOYMENT_STATUS=$(kubectl get deployments -n github-actions -o jsonpath='{range .items[*]}{.metadata.name}={.status.readyReplicas}/{.spec.replicas};{end}')
           bash .github/mcp/kubectl_pod_evidence.sh /tmp/pod-evidence.txt
           kubectl delete pod github-mcp-assessment -n github-actions --ignore-not-found
