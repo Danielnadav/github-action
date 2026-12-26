@@ -164,7 +164,7 @@ def main():
         except Exception:
             pass
 
-        # Always update the failing deployment YAML when unsafe so code fix shows in PR diff
+        # Always update the failing deployment YAML with a guaranteed fix diff
         fixed_yaml = """apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -187,7 +187,7 @@ spec:
           imagePullPolicy: IfNotPresent
 """
         try:
-            rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/mcp/failing-deployment.yaml", "message": f"Autonomous MCP code fix: update image to busybox:1.36 for run {RUN_ID}", "content": fixed_yaml}}, 5)
+            rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/mcp/failing-deployment.yaml", "message": f"Autonomous MCP code fix: update image to busybox:1.36 for run {RUN_ID}", "content": fixed_yaml.format(RUN_ID=RUN_ID)}}, 5)
         except Exception as e:
             print(f"Failed to update deployment file via MCP: {e}", file=sys.stderr)
 
