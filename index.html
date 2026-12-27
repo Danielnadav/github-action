@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-27 18:59 UTC from ref <strong>devops</strong> at commit <code>6ed146a52644</code></div>
+    <div class="meta">Generated 2026-12-27 20:32 UTC from ref <strong>devops</strong> at commit <code>9314b330e7aa</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -34,32 +34,73 @@
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
     <pre>failed to create pull request: Validation Failed
-PullRequest (custom): No commits between devops and ai-remediate/52156000791
+PullRequest (custom): No commits between devops and ai-remediate/52167294139
 # Deployment assessment
 
-- Run: 52156000791
-- Commit: 6ed146a5264487d0edec77719afe42564f01d93c
+- Run: 52167294139
+- Commit: 9314b330e7aa347dec7558ce95107f28145d1382
 - Assessment: NOT SAFE
 - Deployment state: github-mcp-server=1/1;github-runner=1/1;intentional-failure=1/1;ollama=1/1;
 
+## AI Agent Thinking &amp; Ollama Analysis
+### Severity
+WARNING
+
+### Verdict
+NOT SAFE
+
+### Root Cause Analysis
+The runner was reconnected after a session disconnect but then failed to establish a connection again. This indicates that the runner is not functioning as expected and may need to be restarted or configured properly.
+
+### Step-by-Step Remediation
+1. **Reboot the Runner Pod**: Stop the `github-runner-54bc7449d6-zbx8z` pod and then start it again.
+   ```yaml
+   $ kubectl stop pod github-runner-54bc7449d6-zbx8z
+   $ kubectl start pod github-runner-54bc7449d6-zbx8z
+   ```
+
+2. **Verify the Runner&#x27;s Configuration**: Double-check the environment variables and Kubernetes secrets to ensure they are correctly set and configured. Specifically, ensure that the `RUNNER_NAME`, `ACCESS_TOKEN`, and other relevant configuration fields are correctly specified and that the `Access Token` is correctly obtained.
+   ```yaml
+   # Ensure these fields are correctly set in the pod&#x27;s configuration
+   RUNNER_NAME: k3d-runner
+   ACCESS_TOKEN: &lt;set to the key &#x27;GH_TOKEN&#x27; in secret &#x27;github-runner-secret&#x27;&gt;
+   ```
+
+3. **Check for Pod Logs**: Review the logs of the runner pod to identify any additional issues or errors that might be contributing to the connection failure.
+   ```bash
+   $ kubectl logs --tail=1000 github-runner-54bc7449d6-zbx8z
+   ```
+
+4. **Re-run the Authentication**: Reattempt the authentication process to ensure that the runner is properly configured and connected to the GitHub instance.
+   ```bash
+   $ kubectl exec --stdin --networkable --tty github-runner-54bc7449d6-zbx8z -- bash -c &quot;git clone --depth 1 https://github.com/Danielnadav/github-action.git&quot;
+   ```
+
+### Pod Findings &amp; Event Summary
+- **Pod State**: The `github-runner-54bc7449d6-zbx8z` pod is in a `Running` state.
+- **Container State**: The `github-runner-54bc7449d6-zbx8z` container is not ready, and the `Exit Code` is `1`.
+- **Event Summary**: The runner is reconnected but fails to establish a session, resulting in an `Exit Code` of `1`. This suggests a potential connectivity issue or misconfiguration with the runner.
+
 ## MCP workflow result
-{&quot;id&quot;:52156000791,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:102,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;6ed146a5264487d0edec77719afe42564f01d93c&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Remove markdown report creation from remediation branch so PR contains strictly the code fix diff&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52156000791&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-27T18:57:29Z&quot;,&quot;updated_at&quot;:&quot;2026-12-27T18:57:33Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-27T18:57:29Z&quot;}
+{&quot;id&quot;:52167294139,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:103,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;9314b330e7aa347dec7558ce95107f28145d1382&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Integrate LLM reasoning output into assessment report and automated remediation&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52167294139&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-27T20:31:10Z&quot;,&quot;updated_at&quot;:&quot;2026-12-27T20:31:15Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-27T20:31:10Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
 
 ## Pod evidence
-NAME                                   READY   STATUS             RESTARTS     AGE   IP           NODE                         NOMINATED NODE   READINESS GATES
-github-mcp-server-6c9db455db-v68rh     1/1     Running            0            9h    10.42.1.76   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-github-runner-54bc7449d6-zbx8z         1/1     Running            3 (9h ago)   9h    10.42.1.77   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-intentional-failure-64f79f4895-mmk6c   0/1     ImagePullBackOff   0            45h   10.42.1.80   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-intentional-failure-7cf66796cc-7zb5p   1/1     Running            1 (9h ago)   28h   10.42.1.83   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-ollama-55754f5f7f-gpxkv                1/1     Running            0            9h    10.42.0.85   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+NAME                                   READY   STATUS             RESTARTS      AGE   IP           NODE                         NOMINATED NODE   READINESS GATES
+github-mcp-server-6c9db455db-v68rh     1/1     Running            0             10h   10.42.1.76   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+github-runner-54bc7449d6-zbx8z         1/1     Running            3 (10h ago)   10h   10.42.1.77   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+intentional-failure-64f79f4895-mmk6c   0/1     ImagePullBackOff   0             47h   10.42.1.80   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+intentional-failure-7cf66796cc-7zb5p   1/1     Running            1 (10h ago)   29h   10.42.1.83   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+ollama-55754f5f7f-gpxkv                1/1     Running            0             10h   10.42.0.85   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
 LAST SEEN   TYPE      REASON      OBJECT                                     MESSAGE
-2m45s       Normal    BackOff     pod/intentional-failure-64f79f4895-mmk6c   Back-off pulling image &quot;non-existent-image:invalid&quot;
-2m45s       Warning   Failed      pod/intentional-failure-64f79f4895-mmk6c   Error: ImagePullBackOff
+89s         Normal    BackOff     pod/intentional-failure-64f79f4895-mmk6c   Back-off pulling image &quot;non-existent-image:invalid&quot;
+89s         Warning   Failed      pod/intentional-failure-64f79f4895-mmk6c   Error: ImagePullBackOff
+26m         Normal    Pulling     pod/intentional-failure-64f79f4895-mmk6c   Pulling image &quot;non-existent-image:invalid&quot;
+26m         Warning   Failed      pod/intentional-failure-64f79f4895-mmk6c   Failed to pull image &quot;non-existent-image:invalid&quot;: failed to pull and unpack image &quot;docker.io/library/non-existent-image:invalid&quot;: failed to resolve reference &quot;docker.io/library/non-existent-image:invalid&quot;: pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
 4s          Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
 4s          Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
 4s          Normal    Created     pod/github-mcp-check                       Container created
@@ -105,33 +146,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-27T10:32:54.995Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-27T10:32:54.995Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-27T10:32:54.999Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-27T10:32:54.999Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-27T10:32:55.410Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-27T10:32:55.414Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-27T10:32:55.415Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-27T10:32:56.614Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-27T10:32:56.617Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-27T10:32:56.618Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-27T10:32:56.890Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-27T10:32:56.898Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-27T10:32:56.898Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-27T10:32:57.638Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-27T11:57:00.250Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-27T11:57:00.250Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-27T11:57:00.253Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-27T11:57:00.258Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-27T11:57:00.258Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-27T11:57:00.258Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-27T11:57:00.273Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-27T11:57:00.273Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-27T11:57:00.281Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-27T11:57:55.746Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-27T11:57:55.746Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-27T11:57:55.747Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-27T11:57:55.749Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-27T11:57:55.749Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-27T11:57:55.749Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-27T11:57:55.758Z level=INFO msg=&quot;server connecting&quot;
@@ -155,6 +169,33 @@ time=2026-12-27T18:57:48.462Z level=INFO msg=&quot;server session disconnected&q
 time=2026-12-27T18:57:48.488Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-27T18:57:48.488Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-27T18:57:48.496Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:31.569Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T18:59:31.569Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:31.572Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:31.575Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T18:59:31.575Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:31.575Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:31.580Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T18:59:31.580Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:32.154Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:32.160Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T18:59:32.160Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:33.276Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:33.280Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T18:59:33.280Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:33.532Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:33.541Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T18:59:33.541Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T18:59:34.192Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T20:31:31.906Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T20:31:31.907Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T20:31:31.908Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T20:31:31.912Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T20:31:31.912Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T20:31:31.912Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T20:31:31.926Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T20:31:31.926Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T20:31:31.934Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: github-runner-54bc7449d6-zbx8z
       Finished:     Sun, 27 Dec 2026 11:50:29 +0200
@@ -245,8 +286,6 @@ Current runner version: &#x27;2.339.1&#x27;
 2026-12-27 13:04:11Z: Listening for Jobs
 
 ### Pod: intentional-failure-64f79f4895-mmk6c
-    Host Port:     &lt;none&gt;
-    Command:
       sh
       -c
       exit 1
@@ -276,10 +315,12 @@ Node-Selectors:              &lt;none&gt;
 Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
 Events:
-  Type     Reason   Age                    From     Message
-  ----     ------   ----                   ----     -------
-  Normal   BackOff  2m46s (x2399 over 9h)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;non-existent-image:invalid&quot;
-  Warning  Failed   2m46s (x2399 over 9h)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
+  Type     Reason   Age                   From     Message
+  ----     ------   ----                  ----     -------
+  Normal   Pulling  26m (x125 over 10h)   kubelet  spec.containers{intentional-failure}: Pulling image &quot;non-existent-image:invalid&quot;
+  Warning  Failed   26m (x125 over 10h)   kubelet  spec.containers{intentional-failure}: Failed to pull image &quot;non-existent-image:invalid&quot;: failed to pull and unpack image &quot;docker.io/library/non-existent-image:invalid&quot;: failed to resolve reference &quot;docker.io/library/non-existent-image:invalid&quot;: pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Normal   BackOff  90s (x2816 over 10h)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;non-existent-image:invalid&quot;
+  Warning  Failed   90s (x2816 over 10h)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
 
 --- recent logs ---
 Error from server (BadRequest): container &quot;intentional-failure&quot; in pod &quot;intentional-failure-64f79f4895-mmk6c&quot; is waiting to start: trying and failing to pull image
@@ -379,76 +420,43 @@ The deployment or workflow result is not safe to approve without fixes.
 
 ## Ollama AI assessment
 ### Severity
-**CRITICAL**
+WARNING
 
 ### Verdict
-**NOT SAFE**
+NOT SAFE
 
 ### Root Cause Analysis
-The runner reconnection and reclamation process encountered an issue where the runner session already existed, leading to a conflict. This led to repeated attempts to reconnect, ultimately failing due to an image pull backoff. The runner reusing mechanism was disabled, indicating that the runner is not intended to be reused, and the failure is due to a lack of image pull capability.
+The runner was reconnected after a session disconnect but then failed to establish a connection again. This indicates that the runner is not functioning as expected and may need to be restarted or configured properly.
 
 ### Step-by-Step Remediation
-To fix this issue, ensure that the runner session is deleted before attempting to connect again. This can be done by deleting the `runner-workdir` volume:
+1. **Reboot the Runner Pod**: Stop the `github-runner-54bc7449d6-zbx8z` pod and then start it again.
+   ```yaml
+   $ kubectl stop pod github-runner-54bc7449d6-zbx8z
+   $ kubectl start pod github-runner-54bc7449d6-zbx8z
+   ```
 
-```yaml
-# Delete the &#x27;runner-workdir&#x27; volume
-kubectl delete volume --namespace &lt;your-namespace&gt; runner-workdir
-```
+2. **Verify the Runner&#x27;s Configuration**: Double-check the environment variables and Kubernetes secrets to ensure they are correctly set and configured. Specifically, ensure that the `RUNNER_NAME`, `ACCESS_TOKEN`, and other relevant configuration fields are correctly specified and that the `Access Token` is correctly obtained.
+   ```yaml
+   # Ensure these fields are correctly set in the pod&#x27;s configuration
+   RUNNER_NAME: k3d-runner
+   ACCESS_TOKEN: &lt;set to the key &#x27;GH_TOKEN&#x27; in secret &#x27;github-runner-secret&#x27;&gt;
+   ```
 
-This should resolve the conflict and allow the runner to reconnect successfully. Ensure that the runner is configured correctly for image pull and reusing is enabled if required.
+3. **Check for Pod Logs**: Review the logs of the runner pod to identify any additional issues or errors that might be contributing to the connection failure.
+   ```bash
+   $ kubectl logs --tail=1000 github-runner-54bc7449d6-zbx8z
+   ```
+
+4. **Re-run the Authentication**: Reattempt the authentication process to ensure that the runner is properly configured and connected to the GitHub instance.
+   ```bash
+   $ kubectl exec --stdin --networkable --tty github-runner-54bc7449d6-zbx8z -- bash -c &quot;git clone --depth 1 https://github.com/Danielnadav/github-action.git&quot;
+   ```
 
 ### Pod Findings &amp; Event Summary
-- **Pod: github-runner-54bc7449d6-zbx8z**
-  - **Finished:** Sun, 27 Dec 2026 11:50:29 +0200
-  - **Ready:** True
-  - **Restart Count:** 3
-  - **Environment:** 
-    - **REPO_URL:** https://github.com/Danielnadav/github-action
-    - **RUNNER_NAME:** k3d-runner
-    - **ACCESS_TOKEN:** &lt;set to the key &#x27;GH_TOKEN&#x27; in secret &#x27;github-runner-secret&#x27;&gt; (Optional: false)
-    - **RUNNER_WORKDIR:** _work
-    - **RUNNER_GROUP:** Default
-  - **Mounts:** 
-    - **runner-workdir:** rw
-    - **kube-api-access-7jjkh:** ro
-  - **Conditions:** 
-    - **Type:** PodReadyToStartContainers, Initialized, Ready, ContainersReady, PodScheduled
-    - **Status:** True, True, True, True, True
-  - **Volumes:** 
-    - **runner-workdir:** &lt;empty&gt;
-    - **kube-api-access-7jjkh:** &lt;configmap&gt;
-- **Pod: intentional-failure-64f79f4895-mmk6c**
-  - **Host Port:** &lt;none&gt;
-  - **Command:** 
-    - **sh**
-    - **-c**
-    - **exit 1**
-  - **State:** Waiting
-  - **Reason:** ImagePullBackOff
-  - **Ready:** False
-  - **Restart Count:** 0
-  - **Environment:** &lt;none&gt;
-  - **Mounts:** 
-    - **runner-workdir:** ro
-  - **Conditions:** 
-    - **Type:** PodReadyToStartContainers, Initialized, Ready, ContainersReady, PodScheduled
-    - **Status:** True, True, False, True, True
-  - **Volumes:** 
-    - **kube-api-access-6hscj:** &lt;projected&gt;
-- **Events:** 
-  - **Type:** Normal
-  - **Reason:** BackOff
-  - **Age:** 2m46s (x2399 over 9h)
-  - **From:** kubelet
-  - **Message:** spec.containers{intentional-failure}: Back-off pulling image &quot;non-existent-image:invalid&quot;
-  - **Type:** Warning
-  - **Reason:** Failed
-  - **Age:** 2m46s (x2399 over 9h)
-  - **From:** kubelet
-  - **Message:** spec.containers{intentional-failure}: Error: ImagePullBackOff
-
-The `intentional-failure-64f79f4895-mmk6c` pod encountered an error due to an image pull backoff, indicating that the image &quot;non-existent-image:invalid&quot; could not be pulled. This is an indication that the image may not be available or may have been deleted.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52156000791">View GitHub Actions run</a></p>
+- **Pod State**: The `github-runner-54bc7449d6-zbx8z` pod is in a `Running` state.
+- **Container State**: The `github-runner-54bc7449d6-zbx8z` container is not ready, and the `Exit Code` is `1`.
+- **Event Summary**: The runner is reconnected but fails to establish a session, resulting in an `Exit Code` of `1`. This suggests a potential connectivity issue or misconfiguration with the runner.</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52167294139">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
