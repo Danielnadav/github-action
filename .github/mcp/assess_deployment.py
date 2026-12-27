@@ -168,10 +168,6 @@ def main():
     if unsafe:
         head = f"ai-remediate/{RUN_ID}"
         base = "devops"
-        try:
-            rpc("tools/call", {"name": "create_branch", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "from_branch": "devops"}}, 4)
-        except Exception:
-            pass
 
         fixed_image = "busybox:1.36"
         fix_yaml = f"""apiVersion: apps/v1
@@ -196,10 +192,25 @@ spec:
           imagePullPolicy: IfNotPresent
           # Remediated by Autonomous LLM Agent (Run ID: {RUN_ID}) based on pod evidence analysis.
 """
+
+        # Write code fix directly to local workspace
+        os.makedirs(os.path.dirname(".github/mcp/failing-deployment.yaml"), exist_ok=True)
+        with open(".github/mcp/failing-deployment.yaml", "w", encoding="utf-8") as f:
+            f.write(fix_yaml)
+
+        # Execute git commands directly to commit and push the fix branch
+        import subprocess
         try:
-            rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/mcp/failing-deployment.yaml", "message": f"AI Agent autonomously fix deployment error for run {RUN_ID}", "content": fix_yaml}}, 5)
+            subprocess.run(["git", "config", "--global", "user.name", "github-actions[bot]"], check=True)
+            subprocess.run(["git", "config", "--global", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+            subprocess.run(["git", "checkout", "-B", head], check=True)
+            subprocess.run(["git", "add", ".github/mcp/failing-deployment.yaml"], check=True)
+            subprocess.run(["git", "commit", "-m", f"Autonomous AI Agent: Fix deployment error in run {RUN_ID}"], check=True)
+            repo_url = f"https://x-access-token:{TOKEN}@github.com/{OWNER}/{REPO}.git"
+            subprocess.run(["git", "push", repo_url, head, "--force"], check=True)
+            print("Successfully committed and pushed code fix via git.")
         except Exception as e:
-            print(f"Failed to update failing-deployment.yaml: {e}", file=sys.stderr)
+            print(f"Git operations failed: {e}", file=sys.stderr)
 
         pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Autonomous AI Fix: Resolve deployment failure in run {RUN_ID}", "body": f"Automated LLM incident responder agent analyzed pod evidence and generated a code fix.\n\n{report}", "draft": False}}, 7)
         get_text(pr_result)
