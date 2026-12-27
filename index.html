@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-27 00:10 UTC from ref <strong>devops</strong> at commit <code>2d38d65dd383</code></div>
+    <div class="meta">Generated 2026-12-27 00:13 UTC from ref <strong>devops</strong> at commit <code>2d38d65dd383</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -33,42 +33,49 @@
       <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-runner</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>intentional-failure</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>ollama</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
-    <pre>timed out
-failed to create pull request: Validation Failed
-PullRequest (custom): No commits between devops and ai-remediate/52029248066
+    <pre>failed to create pull request: Validation Failed
+PullRequest (custom): No commits between devops and ai-remediate/52029294003
 # Deployment assessment
 
-- Run: 52029248066
+- Run: 52029294003
 - Commit: 2d38d65dd383dec2a740486d5759c3155f8db08c
 - Assessment: NOT SAFE
 - Deployment state: github-mcp-server=1/1;github-runner=1/1;intentional-failure=1/1;ollama=1/1;
 
 ## MCP workflow result
-{&quot;id&quot;:52029248066,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:93,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;2d38d65dd383dec2a740486d5759c3155f8db08c&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Stop creating markdown reports on remediation branch, keeping PR strictly for code fixes&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52029248066&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-27T00:07:04Z&quot;,&quot;updated_at&quot;:&quot;2026-12-27T00:09:27Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-27T00:07:04Z&quot;}
+{&quot;id&quot;:52029294003,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:94,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;2d38d65dd383dec2a740486d5759c3155f8db08c&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Stop creating markdown reports on remediation branch, keeping PR strictly for code fixes&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52029294003&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-27T00:07:28Z&quot;,&quot;updated_at&quot;:&quot;2026-12-27T00:10:41Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-27T00:07:28Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
 
 ## Pod evidence
-NAME                                   READY   STATUS         RESTARTS        AGE     IP           NODE                         NOMINATED NODE   READINESS GATES
-github-mcp-server-6c9db455db-rnkkw     1/1     Running        0               27h     10.42.0.40   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-github-runner-54bc7449d6-9kzv9         1/1     Running        1 (4d13h ago)   4d13h   10.42.0.13   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-intentional-failure-64f79f4895-mmk6c   0/1     ErrImagePull   0               27h     10.42.1.73   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-intentional-failure-7cf66796cc-7zb5p   1/1     Running        0               9h      10.42.1.74   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-ollama-55754f5f7f-f6h22                1/1     Running        0               9d      10.42.1.20   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+NAME                                   READY   STATUS             RESTARTS        AGE     IP           NODE                         NOMINATED NODE   READINESS GATES
+github-mcp-server-6c9db455db-rnkkw     1/1     Running            0               27h     10.42.0.40   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+github-runner-54bc7449d6-9kzv9         1/1     Running            1 (4d13h ago)   4d14h   10.42.0.13   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+intentional-failure-64f79f4895-mmk6c   0/1     ImagePullBackOff   0               27h     10.42.1.73   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+intentional-failure-7cf66796cc-7zb5p   1/1     Running            0               9h      10.42.1.74   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+ollama-55754f5f7f-f6h22                1/1     Running            0               9d      10.42.1.20   k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
 LAST SEEN   TYPE      REASON      OBJECT                                     MESSAGE
-4m40s       Normal    BackOff     pod/intentional-failure-64f79f4895-mmk6c   Back-off pulling image &quot;non-existent-image:invalid&quot;
-4m40s       Warning   Failed      pod/intentional-failure-64f79f4895-mmk6c   Error: ImagePullBackOff
-13m         Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-13m         Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-13m         Normal    Created     pod/github-mcp-check                       Container created
-13m         Normal    Started     pod/github-mcp-check                       Container started
-13m         Normal    Scheduled   pod/github-mcp-assessment                  Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
-13m         Normal    Pulled      pod/github-mcp-assessment                  Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-13m         Normal    Created     pod/github-mcp-assessment                  Container created
-13m         Normal    Started     pod/github-mcp-assessment                  Container started
+3m27s       Warning   Failed      pod/intentional-failure-64f79f4895-mmk6c   Error: ImagePullBackOff
+3m27s       Normal    BackOff     pod/intentional-failure-64f79f4895-mmk6c   Back-off pulling image &quot;non-existent-image:invalid&quot;
+16m         Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+16m         Normal    Created     pod/github-mcp-check                       Container created
+16m         Normal    Started     pod/github-mcp-check                       Container started
+16m         Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+16m         Normal    Scheduled   pod/github-mcp-assessment                  Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
+16m         Normal    Pulled      pod/github-mcp-assessment                  Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+16m         Normal    Created     pod/github-mcp-assessment                  Container created
+16m         Normal    Started     pod/github-mcp-assessment                  Container started
+3m44s       Normal    Scheduled   pod/github-mcp-assessment                  Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
+3m43s       Normal    Created     pod/github-mcp-assessment                  Container created
+3m43s       Normal    Pulled      pod/github-mcp-assessment                  Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+3m42s       Normal    Started     pod/github-mcp-assessment                  Container started
+4s          Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+4s          Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+4s          Normal    Created     pod/github-mcp-check                       Container created
+4s          Normal    Started     pod/github-mcp-check                       Container started
 
 ## Pod descriptions and recent logs
 
@@ -110,33 +117,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-26T16:33:08.349Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:33:08.351Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:07.520Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-26T16:35:07.520Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:07.521Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:07.537Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-26T16:35:07.537Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:07.538Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:07.565Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-26T16:35:07.565Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:08.094Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:08.103Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-26T16:35:08.103Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:09.196Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:09.203Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-26T16:35:09.204Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:09.525Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:09.533Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-26T16:35:09.533Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:10.941Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:10.948Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-26T16:35:10.948Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-26T16:35:12.004Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-26T23:54:05.794Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-26T23:54:05.796Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-26T23:54:05.809Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-26T23:54:05.814Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-26T23:54:05.814Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-26T23:54:05.814Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-26T23:54:05.840Z level=INFO msg=&quot;server connecting&quot;
@@ -160,6 +140,33 @@ time=2026-12-26T23:55:33.318Z level=INFO msg=&quot;server session disconnected&q
 time=2026-12-26T23:55:33.324Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-26T23:55:33.324Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-26T23:55:34.323Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:22.125Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T00:10:22.125Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:22.129Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:22.136Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T00:10:22.136Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:22.136Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:22.140Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T00:10:22.140Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:22.678Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:22.682Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T00:10:22.682Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:23.924Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:23.927Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T00:10:23.927Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:24.159Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:24.166Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T00:10:24.166Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:10:24.947Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:11:00.306Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T00:11:00.307Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:11:00.308Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:11:00.310Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T00:11:00.310Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:11:00.310Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:11:00.317Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-27T00:11:00.317Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-27T00:11:00.321Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: github-runner-54bc7449d6-9kzv9
       Finished:     Tue, 22 Dec 2026 12:14:31 +0200
@@ -257,7 +264,7 @@ Current runner version: &#x27;2.339.1&#x27;
       -c
       exit 1
     State:          Waiting
-      Reason:       ErrImagePull
+      Reason:       ImagePullBackOff
     Ready:          False
     Restart Count:  0
     Environment:    &lt;none&gt;
@@ -284,11 +291,11 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:
   Type     Reason   Age                     From     Message
   ----     ------   ----                    ----     -------
-  Normal   BackOff  4m41s (x7114 over 27h)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;non-existent-image:invalid&quot;
-  Warning  Failed   4m41s (x7114 over 27h)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
+  Normal   BackOff  3m27s (x7137 over 27h)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;non-existent-image:invalid&quot;
+  Warning  Failed   3m27s (x7137 over 27h)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
 
 --- recent logs ---
-Error from server (BadRequest): container &quot;intentional-failure&quot; in pod &quot;intentional-failure-64f79f4895-mmk6c&quot; is waiting to start: image can&#x27;t be pulled
+Error from server (BadRequest): container &quot;intentional-failure&quot; in pod &quot;intentional-failure-64f79f4895-mmk6c&quot; is waiting to start: trying and failing to pull image
 
 ### Pod: intentional-failure-7cf66796cc-7zb5p
     Container ID:  containerd://86743cdccffba41bd4758fb1ec77603972e135605df9891dfa2fec1e345c8b16
@@ -383,8 +390,73 @@ Keep `simulate_failure=false` by default unless testing the intentional failure 
 ## Result
 The deployment or workflow result is not safe to approve without fixes.
 
-## Ollama AI assessment</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52029248066">View GitHub Actions run</a></p>
+## Ollama AI assessment
+### Severity
+CRITICAL
+
+### Verdict
+NOT SAFE
+
+### Root Cause Analysis
+The pod `intentional-failure-64f79f4895-mmk6c` is currently stopped with a reason `ImagePullBackOff`. This indicates that the image required to start the container was not pulled from the registry, which is a fundamental requirement for a containerized application.
+
+### Step-by-Step Remediation
+1. **Check the Image Registry URL**: Ensure that the URL provided for the image (in this case, the GitHub Runner) is correct and accessible. The image should be found at `https://github.com/Danielnadav/github-action` and it should be pulling from a valid and up-to-date registry.
+
+2. **Verify the Dockerfile**: The image should include a `Dockerfile` that specifies the build process and the command to start the runner. For example:
+    ```dockerfile
+    FROM python:3.9-slim-buster
+
+    COPY . /app
+    WORKDIR /app
+    RUN pip install --no-cache-dir -r requirements.txt
+    CMD [&quot;python&quot;, &quot;app.py&quot;]
+    ```
+
+3. **Ensure the Image Build Tag**: The image should be tagged correctly. For instance:
+    ```yaml
+    image: danielnadav/github-action:2.339.1
+    ```
+
+4. **Pull the Image Locally**: If the image is not found in the Docker registry, you might need to pull the image locally and then push it back to the registry:
+    ```bash
+    docker pull danielnadav/github-action:2.339.1
+    docker push danielnadav/github-action:2.339.1
+    ```
+
+5. **Update the Pod Configuration**: Modify the `podSpec` in the Kubernetes manifest to ensure that the image is correctly referenced and pulled:
+    ```yaml
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: github-runner
+    spec:
+      replicas: 1
+      template:
+        spec:
+          containers:
+            - name: runner
+              image: danielnadav/github-action:2.339.1
+              command:
+                - sh
+                - -c
+                - exit 1
+              imagePullPolicy: &quot;IfNotPresent&quot;
+              # Ensure other configuration options are correct
+    ```
+
+6. **Verify the Deployment**: Deploy the updated manifest to ensure that the Pod is starting correctly and the image is being pulled:
+    ```bash
+    kubectl apply -f deployment.yaml
+    ```
+
+### Pod Findings &amp; Event Summary
+- The pod `intentional-failure-64f79f4895-mmk6c` is stopped due to an `ImagePullBackOff` condition.
+- The exit code from the pod is `1`, indicating that the command `sh -c exit 1` was executed.
+- There are no specific events related to the pod or the image that can be seen, which suggests that the issue is not related to Kubernetes events but rather the image itself.
+
+By addressing these steps, the issue of the pod being stopped due to an image pull failure can be resolved.</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52029294003">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
