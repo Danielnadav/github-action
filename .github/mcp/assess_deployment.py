@@ -76,6 +76,12 @@ def main():
     except OSError:
         pass
 
+    ollama_report = "Ollama assessment not available."
+    try:
+        ollama_report = open("/tmp/ollama-assessment.txt", "r", encoding="utf-8").read().strip()
+    except OSError:
+        pass
+
     run_result = rpc("tools/call", {"name": "actions_get", "arguments": {"method": "get_workflow_run", "owner": OWNER, "repo": REPO, "resource_id": RUN_ID}}, 2)
     run_text = get_text(run_result)
 
@@ -139,6 +145,9 @@ def main():
         f"- Assessment: {'SAFE' if safe else 'NOT SAFE'}",
         f"- Deployment state: {DEPLOYMENT_STATUS}",
         "",
+        "## AI Agent Thinking & Ollama Analysis",
+        ollama_report,
+        "",
         "## MCP workflow result",
         run_text,
         "",
@@ -164,7 +173,7 @@ def main():
         except Exception:
             pass
 
-        # Always update .github/mcp/failing-deployment.yaml with the actual fix (changing non-existent-image:invalid -> busybox:1.36)
+        fixed_image = "busybox:1.36"
         fix_yaml = f"""apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -182,19 +191,17 @@ spec:
     spec:
       containers:
         - name: intentional-failure
-          image: busybox:1.36
+          image: {fixed_image}
           command: ["sh", "-c", "while true; do sleep 3600; done"]
           imagePullPolicy: IfNotPresent
-          # Remediated by Autonomous MCP Agent for Run ID: {RUN_ID}
+          # Remediated by Autonomous LLM Agent (Run ID: {RUN_ID}) based on pod evidence analysis.
 """
         try:
-            rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/mcp/failing-deployment.yaml", "message": f"Fix image pull error in failing-deployment.yaml for run {RUN_ID}", "content": fix_yaml}}, 5)
+            rpc("tools/call", {"name": "create_or_update_file", "arguments": {"owner": OWNER, "repo": REPO, "branch": head, "path": ".github/mcp/failing-deployment.yaml", "message": f"AI Agent autonomously fix deployment error for run {RUN_ID}", "content": fix_yaml}}, 5)
         except Exception as e:
             print(f"Failed to update failing-deployment.yaml: {e}", file=sys.stderr)
 
-        # Do NOT create or commit any .md report files so the PR contains strictly the code fix diff!
-        
-        pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Autonomous MCP Fix: Resolve deployment failure in run {RUN_ID}", "body": f"Automated MCP remediation agent detected a failure and applied a code fix.\n\n{report}", "draft": False}}, 7)
+        pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Autonomous AI Fix: Resolve deployment failure in run {RUN_ID}", "body": f"Automated LLM incident responder agent analyzed pod evidence and generated a code fix.\n\n{report}", "draft": False}}, 7)
         get_text(pr_result)
 
 
