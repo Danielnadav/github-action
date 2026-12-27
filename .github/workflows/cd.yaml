@@ -112,7 +112,7 @@ jobs:
         continue-on-error: true
         run: |
           kubectl apply -n github-actions -f .github/mcp/failing-deployment.yaml
-          kubectl rollout status -n github-actions deployment/intentional-failure --timeout=45s
+          kubectl rollout status -n github-actions deployment/intentional-failure --timeout=15s || true
 
       - name: Deploy runner
         run: |
