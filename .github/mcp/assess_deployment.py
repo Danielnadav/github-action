@@ -271,7 +271,24 @@ spec:
             print(f"GitHub API operations failed: {e}", file=sys.stderr)
 
         pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Autonomous AI Fix: Resolve deployment failure in run {RUN_ID}", "body": f"Automated LLM incident responder agent analyzed pod evidence and generated a code fix.\n\n{report}", "draft": False}}, 7)
-        get_text(pr_result)
+        pr_data = get_text(pr_result)
+        
+        # Automatically merge the PR once created
+        try:
+            # Extract PR number or list PRs for head branch to merge
+            prs_url = f"https://api.github.com/repos/{OWNER}/{REPO}/pulls?head={OWNER}:{head}&state=open"
+            req = urllib.request.Request(prs_url, headers=headers)
+            with urllib.request.urlopen(req) as resp:
+                prs = json.loads(resp.read().decode("utf-8"))
+            if prs:
+                pr_number = prs[0]["number"]
+                merge_url = f"{api_base}/pulls/{pr_number}/merge"
+                merge_payload = {"commit_title": f"Autonomous AI Agent: Auto-merge fix for run {RUN_ID}"}
+                merge_req = urllib.request.Request(merge_url, data=json.dumps(merge_payload).encode("utf-8"), headers=headers, method="PUT")
+                with urllib.request.urlopen(merge_req) as merge_resp:
+                    print("Successfully auto-merged the remediation pull request.")
+        except Exception as merge_err:
+            print(f"Auto-merge failed: {merge_err}", file=sys.stderr)
 
 
 if __name__ == "__main__":
