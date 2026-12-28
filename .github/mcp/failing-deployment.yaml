@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: intentional-failure
-          image: busybox
-          command: ["sh", "-c", "while true; do sleep 3600; done"]
-          imagePullPolicy: IfNotPresent
+          image: non-existent-registry.invalid/does-not-exist:latest
+          command: ["sh", "-c", "exit 1"]
+          imagePullPolicy: Always
           # Remediated by Autonomous LLM Agent (Run ID: 52279069199) based on pod evidence analysis.
