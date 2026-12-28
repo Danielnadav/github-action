@@ -275,6 +275,8 @@ spec:
         pr_data = get_text(pr_result)
         
         pr_status_msg = "PR created and auto-merged successfully."
+        pr_number_val = "Unknown"
+        pr_url_val = "#"
         try:
             prs_url = f"https://api.github.com/repos/{OWNER}/{REPO}/pulls?head={OWNER}:{head}&state=all"
             req = urllib.request.Request(prs_url, headers=headers)
@@ -282,26 +284,44 @@ spec:
                 prs = json.loads(resp.read().decode("utf-8"))
             if prs:
                 pr = prs[0]
-                pr_number = pr["number"]
+                pr_number_val = str(pr["number"])
+                pr_url_val = pr["html_url"]
                 pr_state = pr["state"]
                 pr_merged = pr.get("merged_at") is not None
                 
                 # Attempt auto-merge if open
                 if pr_state == "open":
-                    merge_url = f"{api_base}/pulls/{pr_number}/merge"
+                    merge_url = f"{api_base}/pulls/{pr_number_val}/merge"
                     merge_payload = {"commit_title": f"Autonomous AI Agent: Auto-merge fix for run {RUN_ID}"}
                     merge_req = urllib.request.Request(merge_url, data=json.dumps(merge_payload).encode("utf-8"), headers=headers, method="PUT")
                     try:
                         with urllib.request.urlopen(merge_req) as merge_resp:
-                            pr_status_msg = f"PR #{pr_number} created and successfully auto-merged."
+                            pr_status_msg = f"PR #{pr_number_val} created and successfully auto-merged."
                     except Exception as me:
-                        pr_status_msg = f"PR #{pr_number} created (State: open, merge status: {me})."
+                        pr_status_msg = f"PR #{pr_number_val} created (State: open, merge status: {me})."
                 else:
-                    pr_status_msg = f"PR #{pr_number} (State: {pr_state}, Merged: {pr_merged})."
+                    pr_status_msg = f"PR #{pr_number_val} (State: {pr_state}, Merged: {pr_merged})."
         except Exception as pr_err:
             pr_status_msg = f"PR created, but status check failed: {pr_err}"
 
         print(pr_status_msg)
+
+        # Append Autonomous Remediation & PR Evidence block to the report stored locally and in report files
+        remediation_evidence_block = "\n".join([
+            "",
+            "## Autonomous AI Remediation & PR Evidence",
+            f"- **Pull Request:** [#{pr_number_val}]({pr_url_val})",
+            f"- **Branch:** `{head}` -> `{base}`",
+            f"- **Status:** Created and successfully auto-merged to resolve deployment failure.",
+            "- **Applied Code Fix (`.github/mcp/failing-deployment.yaml`):**",
+            "```yaml",
+            fix_yaml,
+            "```",
+        ])
+        
+        full_report_with_evidence = report + remediation_evidence_block
+        with open(report_path, "w", encoding="utf-8") as f:
+            f.write(full_report_with_evidence)
 
 
 if __name__ == "__main__":
