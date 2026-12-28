@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-28 20:43 UTC from ref <strong>devops</strong> at commit <code>7b155acaff89</code></div>
+    <div class="meta">Generated 2026-12-28 21:49 UTC from ref <strong>ai-remediate/fix-service-pr</strong> at commit <code>77de27ce944c</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -33,147 +33,52 @@
       <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-runner</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>intentional-failure</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
-    <pre>[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;intentional-failure-785657f494-czzms&#x27;})
-[AI Agent Tool Call] kubectl_get_logs({&#x27;pod_name&#x27;: &#x27;intentional-failure-785657f494-czzms&#x27;})
-[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;github-runner-54bc7449d6-zbx8z&#x27;})
-[AI Agent Tool Call] kubectl_get_logs({&#x27;pod_name&#x27;: &#x27;github-runner-54bc7449d6-zbx8z&#x27;, &#x27;tail_lines&#x27;: 50})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;manifest.yaml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;deployment.yaml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;k8s/manifest.yaml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/ci.yml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;README.md&#x27;})
+    <pre>&lt;urlopen error [Errno 111] Connection refused&gt;
+Git operations failed: [Errno 2] No such file or directory: &#x27;git&#x27;
+failed to create pull request: Validation Failed
+PullRequest.head (invalid)
 # Deployment assessment
 
-- Run: 52381465470
-- Commit: 7b155acaff89b0588b5530253f973378a6d6ac3e
+- Run: 52392504722
+- Commit: 77de27ce944ca8ae41b24b1719b6fd34452025fd
 - Assessment: NOT SAFE
-- Deployment state: github-mcp-server=1/1;github-runner=1/1;intentional-failure=1/1;ollama=1/1;
+- Deployment state: github-mcp-server=1/1;github-runner=1/1;intentional-failure=1/1;
 
-## AI Agent Thinking &amp; OpenRouter Analysis
-### Severity
-WARNING
+## AI Agent Thinking &amp; Ollama Analysis
 
-### Verdict
-NOT SAFE
-
-### Root Cause Analysis
-The pod `intentional-failure-785657f494-czzms` is stuck in **ImagePullBackOff** with 0 restarts and an age of 4h55m. This means the kubelet attempted to pull the container image but failed and is now backing off before retrying. Because other pods on the same node (e.g., `github-mcp-check`, `github-mcp-assessment`) successfully pulled images like `python:3.12-slim`, the registry and network are reachable; the failure is specific to this pod&#x27;s image definition. Typical causes include:
-- A typo in the container image name or tag
-- The referenced image does not exist in the configured container registry
-- Missing `imagePullSecrets` for a private registry requiring authentication
-
-The other workloads are healthy:
-- `github-mcp-server-6c9db455db-v68rh` — Running, 1/1, 0 restarts
-- `github-runner-54bc7449d6-zbx8z` — Running, 1/1, 3 restarts (all occurred 34h ago; currently stable)
-- `intentional-failure-5b555f7c-8ksd9` — Running, 1/1, 0 restarts
-- `ollama-55754f5f7f-gpxkv` — Running, 1/1, 0 restarts
-
-### Step-by-Step Remediation
-
-1. **Identify the failing deployment/pod spec**  
-   Locate the manifest for the `intentional-failure` workload (Deployment, StatefulSet, or standalone Pod YAML). Find the `spec.template.spec.containers[].image` field.
-
-2. **Verify the correct image reference**  
-   Confirm the exact image name, registry, and tag that should be used. Check that the image exists in your container registry (e.g., Docker Hub, GHCR, ECR, or a private registry).
-
-3. **Update the image field**  
-   Replace the broken image reference with the correct one. Example YAML patch:
-
-   ```yaml
-   spec:
-     template:
-       spec:
-         containers:
-         - name: intentional-failure
-           image: your-registry.com/intentional-failure:v1.2.3   # &lt;-- correct image
-           imagePullPolicy: IfNotPresent
-   ```
-
-4. **Add image pull secrets if using a private registry**  
-   If the image is in a private registry and requires credentials, create or reference an `imagePullSecret`:
-
-   ```yaml
-   apiVersion: v1
-   kind: Secret
-   metadata:
-     name: regcred
-     namespace: github-actions
-   type: kubernetes.io/dockerconfigjson
-   data:
-     .dockerconfigjson: &lt;base64-encoded-docker-config&gt;
-   ```
-
-   Then reference it in the pod spec:
-
-   ```yaml
-   spec:
-     imagePullSecrets:
-     - name: regcred
-   ```
-
-5. **Apply the change and restart the rollout**  
-   ```bash
-   kubectl apply -f &lt;your-deployment-yaml&gt;
-   kubectl rollout restart deployment/intentional-failure -n github-actions
-   ```
-
-6. **Verify recovery**  
-   Watch until the pod transitions out of `ImagePullBackOff`:
-
-   ```bash
-   kubectl get pods -n github-actions -l app=intentional-failure -w
-   ```
-   Expected final state: `1/1 Running 0/0`.
-
-### Pod Findings &amp; Event Summary
-- `github-mcp-server-6c9db455db-v68rh`: Running, 1/1, 0 restarts — healthy.
-- `github-runner-54bc7449d6-zbx8z`: Running, 1/1, 3 restarts (all 34h ago) — currently stable.
-- `intentional-failure-5b555f7c-8ksd9`: Running, 1/1, 0 restarts — healthy.
-- **`intentional-failure-785657f494-czzms`: 0/1, ImagePullBackOff, 0 restarts, age 4h55m — stuck unable to pull container image.**
-- `ollama-55754f5f7f-gpxkv`: Running, 1/1, 0 restarts — healthy.
-- Recent cluster events show successful `Pulled` / `Started` cycles for `python:3.12-slim` on node `k3d-github-runner-server-0`, confirming registry/network access works for other images.
-- No `FailedScheduling` events are present; the issue is purely image retrieval, not node placement.
 
 ## MCP workflow result
-{&quot;id&quot;:52381465470,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:119,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;7b155acaff89b0588b5530253f973378a6d6ac3e&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Remove obsolete Ollama files and fix OpenRouter tool_call_id requirement&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52381465470&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-28T20:41:55Z&quot;,&quot;updated_at&quot;:&quot;2026-12-28T20:42:01Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-28T20:41:55Z&quot;}
+{&quot;id&quot;:52392504722,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:120,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;ai-remediate/fix-service-pr&quot;,&quot;head_sha&quot;:&quot;77de27ce944ca8ae41b24b1719b6fd34452025fd&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Use orphan branch for autonomous remediation PR to ensure strictly code fix diff&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52392504722&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-28T21:47:22Z&quot;,&quot;updated_at&quot;:&quot;2026-12-28T21:47:27Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-28T21:47:22Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
 
 ## Pod evidence
-NAME                                   READY   STATUS             RESTARTS      AGE     IP            NODE                         NOMINATED NODE   READINESS GATES
-github-mcp-server-6c9db455db-v68rh     1/1     Running            0             34h     10.42.1.76    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-github-runner-54bc7449d6-zbx8z         1/1     Running            3 (34h ago)   34h     10.42.1.77    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-intentional-failure-5b555f7c-8ksd9     1/1     Running            0             5h2m    10.42.0.112   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-intentional-failure-785657f494-czzms   0/1     ImagePullBackOff   0             4h55m   10.42.0.115   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-ollama-55754f5f7f-gpxkv                1/1     Running            0             34h     10.42.0.85    k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+NAME                                   READY   STATUS             RESTARTS      AGE    IP            NODE                         NOMINATED NODE   READINESS GATES
+github-mcp-server-6c9db455db-v68rh     1/1     Running            0             36h    10.42.1.76    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+github-runner-54bc7449d6-zbx8z         1/1     Running            3 (35h ago)   36h    10.42.1.77    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+intentional-failure-5b555f7c-2dxxt     1/1     Running            0             106s   10.42.0.129   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+intentional-failure-785657f494-czzms   0/1     ImagePullBackOff   0             6h2m   10.42.0.115   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+ollama-55754f5f7f-p8wpj                0/1     Completed          0             112s   10.42.0.128   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
-10m         Normal    Started     pod/github-mcp-check                       Container started
-9m9s        Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-9m9s        Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-9m9s        Normal    Created     pod/github-mcp-check                       Container created
-9m9s        Normal    Started     pod/github-mcp-check                       Container started
-6m20s       Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-6m19s       Normal    Started     pod/github-mcp-check                       Container started
-6m19s       Normal    Created     pod/github-mcp-check                       Container created
-6m19s       Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-6m13s       Normal    Scheduled   pod/github-mcp-assessment                  Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
-6m12s       Normal    Pulled      pod/github-mcp-assessment                  Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-6m12s       Normal    Created     pod/github-mcp-assessment                  Container created
-6m12s       Normal    Started     pod/github-mcp-assessment                  Container started
-3m29s       Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-3m28s       Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-3m28s       Normal    Created     pod/github-mcp-check                       Container created
-3m28s       Normal    Started     pod/github-mcp-check                       Container started
-3m22s       Normal    Scheduled   pod/github-mcp-assessment                  Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
-3m21s       Normal    Started     pod/github-mcp-assessment                  Container started
-3m21s       Normal    Pulled      pod/github-mcp-assessment                  Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-3m21s       Normal    Created     pod/github-mcp-assessment                  Container created
-5s          Normal    Scheduled   pod/github-mcp-check                       Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-4s          Normal    Pulled      pod/github-mcp-check                       Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-4s          Normal    Created     pod/github-mcp-check                       Container created
-4s          Normal    Started     pod/github-mcp-check                       Container started
+LAST SEEN   TYPE      REASON              OBJECT                                     MESSAGE
+2m37s       Normal    BackOff             pod/intentional-failure-785657f494-czzms   Back-off pulling image &quot;non-existent-registry.invalid/does-not-exist:latest&quot;
+2m37s       Warning   Failed              pod/intentional-failure-785657f494-czzms   Error: ImagePullBackOff
+113s        Normal    ScalingReplicaSet   deployment/ollama                          Scaled up replica set ollama-55754f5f7f from 0 to 1
+112s        Normal    SuccessfulCreate    replicaset/ollama-55754f5f7f               Created pod: ollama-55754f5f7f-p8wpj
+112s        Normal    Pulling             pod/ollama-55754f5f7f-p8wpj                Pulling image &quot;ollama/ollama:latest&quot;
+112s        Normal    Scheduled           pod/ollama-55754f5f7f-p8wpj                Successfully assigned github-actions/ollama-55754f5f7f-p8wpj to k3d-github-runner-server-0
+111s        Normal    Started             pod/ollama-55754f5f7f-p8wpj                Container started
+111s        Normal    Pulled              pod/ollama-55754f5f7f-p8wpj                Successfully pulled image &quot;ollama/ollama:latest&quot; in 1.06s (1.06s including waiting). Image size: 3514438589 bytes.
+111s        Normal    Created             pod/ollama-55754f5f7f-p8wpj                Container created
+106s        Normal    SuccessfulCreate    replicaset/intentional-failure-5b555f7c    Created pod: intentional-failure-5b555f7c-2dxxt
+106s        Normal    Killing             pod/intentional-failure-5b555f7c-8ksd9     Stopping container intentional-failure
+106s        Normal    Started             pod/intentional-failure-5b555f7c-2dxxt     Container started
+106s        Normal    Scheduled           pod/intentional-failure-5b555f7c-2dxxt     Successfully assigned github-actions/intentional-failure-5b555f7c-2dxxt to k3d-github-runner-server-0
+106s        Normal    Created             pod/intentional-failure-5b555f7c-2dxxt     Container created
+106s        Normal    Pulled              pod/intentional-failure-5b555f7c-2dxxt     Container image &quot;busybox&quot; already present on machine and can be accessed by the pod
+1s          Normal    Killing             pod/ollama-55754f5f7f-p8wpj                Stopping container ollama
 
 ## Pod descriptions and recent logs
 
@@ -215,18 +120,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-28T20:36:02.223Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T20:36:02.224Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T20:36:02.229Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-28T20:36:02.229Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T20:36:02.229Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T20:36:02.236Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-28T20:36:02.236Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T20:36:02.238Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T20:36:25.197Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-28T20:36:25.197Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T20:36:25.198Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T20:36:25.205Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-28T20:36:25.205Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-28T20:36:25.206Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-28T20:36:25.218Z level=INFO msg=&quot;server connecting&quot;
@@ -265,6 +158,18 @@ time=2026-12-28T20:42:17.125Z level=INFO msg=&quot;server session disconnected&q
 time=2026-12-28T20:42:17.133Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-28T20:42:17.133Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-28T20:42:17.137Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-28T20:43:25.184Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-28T20:43:25.184Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-28T20:43:25.185Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-28T20:43:25.203Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-28T20:43:25.203Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-28T20:43:25.203Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-28T20:43:25.228Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-28T20:43:25.228Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-28T20:43:25.662Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-28T20:43:28.463Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-28T20:43:28.463Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-28T20:43:29.637Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: github-runner-54bc7449d6-zbx8z
       Finished:     Sun, 27 Dec 2026 11:50:29 +0200
@@ -355,23 +260,17 @@ Current runner version: &#x27;2.339.1&#x27;
 Current runner version: &#x27;2.339.1&#x27;
 2026-12-28 13:04:10Z: Listening for Jobs
 
-### Pod: intentional-failure-5b555f7c-8ksd9
-    Container ID:  containerd://34dbc590de2e63f0d1938abd19c3acbfcddf52c3f7f5634282715a4819ffe91c
-    Image:         busybox
-    Image ID:      docker.io/library/busybox@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
-    Port:          &lt;none&gt;
-    Host Port:     &lt;none&gt;
-    Command:
+### Pod: intentional-failure-5b555f7c-2dxxt
       sh
       -c
       while true; do sleep 3600; done
     State:          Running
-      Started:      Mon, 28 Dec 2026 17:39:42 +0200
+      Started:      Mon, 28 Dec 2026 23:47:44 +0200
     Ready:          True
     Restart Count:  0
     Environment:    &lt;none&gt;
     Mounts:
-      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-vqzqp (ro)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qgkfr (ro)
 Conditions:
   Type                        Status
   PodReadyToStartContainers   True 
@@ -380,7 +279,7 @@ Conditions:
   ContainersReady             True 
   PodScheduled                True 
 Volumes:
-  kube-api-access-vqzqp:
+  kube-api-access-qgkfr:
     Type:                    Projected (a volume that contains injected data from multiple sources)
     TokenExpirationSeconds:  3607
     ConfigMapName:           kube-root-ca.crt
@@ -390,7 +289,13 @@ QoS Class:                   BestEffort
 Node-Selectors:              &lt;none&gt;
 Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
-Events:                      &lt;none&gt;
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  107s  default-scheduler  Successfully assigned github-actions/intentional-failure-5b555f7c-2dxxt to k3d-github-runner-server-0
+  Normal  Pulled     107s  kubelet            spec.containers{intentional-failure}: Container image &quot;busybox&quot; already present on machine and can be accessed by the pod
+  Normal  Created    107s  kubelet            spec.containers{intentional-failure}: Container created
+  Normal  Started    107s  kubelet            spec.containers{intentional-failure}: Container started
 
 --- recent logs ---
 
@@ -426,50 +331,15 @@ Node-Selectors:              &lt;none&gt;
 Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
 Events:
-  Type     Reason   Age                     From     Message
-  ----     ------   ----                    ----     -------
-  Normal   BackOff  25s (x1298 over 4h55m)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;non-existent-registry.invalid/does-not-exist:latest&quot;
-  Warning  Failed   25s (x1298 over 4h55m)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
+  Type     Reason   Age                      From     Message
+  ----     ------   ----                     ----     -------
+  Normal   BackOff  2m38s (x1584 over 6h2m)  kubelet  spec.containers{intentional-failure}: Back-off pulling image &quot;non-existent-registry.invalid/does-not-exist:latest&quot;
+  Warning  Failed   2m38s (x1584 over 6h2m)  kubelet  spec.containers{intentional-failure}: Error: ImagePullBackOff
 
 --- recent logs ---
 Error from server (BadRequest): container &quot;intentional-failure&quot; in pod &quot;intentional-failure-785657f494-czzms&quot; is waiting to start: trying and failing to pull image
 
-### Pod: ollama-55754f5f7f-gpxkv
-    Image:          ollama/ollama:latest
-    Image ID:       docker.io/ollama/ollama@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
-    Port:           11434/TCP (http)
-    Host Port:      0/TCP (http)
-    State:          Running
-      Started:      Sun, 27 Dec 2026 12:09:56 +0200
-    Ready:          True
-    Restart Count:  0
-    Environment:    &lt;none&gt;
-    Mounts:
-      /root/.ollama from ollama-data (rw)
-      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5zjdc (ro)
-Conditions:
-  Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
-Volumes:
-  ollama-data:
-    Type:       EmptyDir (a temporary directory that shares a pod&#x27;s lifetime)
-    Medium:     
-    SizeLimit:  &lt;unset&gt;
-  kube-api-access-5zjdc:
-    Type:                    Projected (a volume that contains injected data from multiple sources)
-    TokenExpirationSeconds:  3607
-    ConfigMapName:           kube-root-ca.crt
-    Optional:                false
-    DownwardAPI:             true
-QoS Class:                   BestEffort
-Node-Selectors:              &lt;none&gt;
-Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
-                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
-Events:                      &lt;none&gt;
+### Pod: ollama-55754f5f7f-p8wpj
 
 --- recent logs ---
 [Ollama engine logs omitted from evidence to keep prompt clean]
@@ -487,93 +357,9 @@ Keep `simulate_failure=false` by default unless testing the intentional failure 
 
 ## Result
 The deployment or workflow result is not safe to approve without fixes.
-Successfully committed and pushed code fix via GitHub API.
 
-## OpenRouter AI assessment
-### Severity
-WARNING
-
-### Verdict
-NOT SAFE
-
-### Root Cause Analysis
-The pod `intentional-failure-785657f494-czzms` is stuck in **ImagePullBackOff** with 0 restarts and an age of 4h55m. This means the kubelet attempted to pull the container image but failed and is now backing off before retrying. Because other pods on the same node (e.g., `github-mcp-check`, `github-mcp-assessment`) successfully pulled images like `python:3.12-slim`, the registry and network are reachable; the failure is specific to this pod&#x27;s image definition. Typical causes include:
-- A typo in the container image name or tag
-- The referenced image does not exist in the configured container registry
-- Missing `imagePullSecrets` for a private registry requiring authentication
-
-The other workloads are healthy:
-- `github-mcp-server-6c9db455db-v68rh` — Running, 1/1, 0 restarts
-- `github-runner-54bc7449d6-zbx8z` — Running, 1/1, 3 restarts (all occurred 34h ago; currently stable)
-- `intentional-failure-5b555f7c-8ksd9` — Running, 1/1, 0 restarts
-- `ollama-55754f5f7f-gpxkv` — Running, 1/1, 0 restarts
-
-### Step-by-Step Remediation
-
-1. **Identify the failing deployment/pod spec**  
-   Locate the manifest for the `intentional-failure` workload (Deployment, StatefulSet, or standalone Pod YAML). Find the `spec.template.spec.containers[].image` field.
-
-2. **Verify the correct image reference**  
-   Confirm the exact image name, registry, and tag that should be used. Check that the image exists in your container registry (e.g., Docker Hub, GHCR, ECR, or a private registry).
-
-3. **Update the image field**  
-   Replace the broken image reference with the correct one. Example YAML patch:
-
-   ```yaml
-   spec:
-     template:
-       spec:
-         containers:
-         - name: intentional-failure
-           image: your-registry.com/intentional-failure:v1.2.3   # &lt;-- correct image
-           imagePullPolicy: IfNotPresent
-   ```
-
-4. **Add image pull secrets if using a private registry**  
-   If the image is in a private registry and requires credentials, create or reference an `imagePullSecret`:
-
-   ```yaml
-   apiVersion: v1
-   kind: Secret
-   metadata:
-     name: regcred
-     namespace: github-actions
-   type: kubernetes.io/dockerconfigjson
-   data:
-     .dockerconfigjson: &lt;base64-encoded-docker-config&gt;
-   ```
-
-   Then reference it in the pod spec:
-
-   ```yaml
-   spec:
-     imagePullSecrets:
-     - name: regcred
-   ```
-
-5. **Apply the change and restart the rollout**  
-   ```bash
-   kubectl apply -f &lt;your-deployment-yaml&gt;
-   kubectl rollout restart deployment/intentional-failure -n github-actions
-   ```
-
-6. **Verify recovery**  
-   Watch until the pod transitions out of `ImagePullBackOff`:
-
-   ```bash
-   kubectl get pods -n github-actions -l app=intentional-failure -w
-   ```
-   Expected final state: `1/1 Running 0/0`.
-
-### Pod Findings &amp; Event Summary
-- `github-mcp-server-6c9db455db-v68rh`: Running, 1/1, 0 restarts — healthy.
-- `github-runner-54bc7449d6-zbx8z`: Running, 1/1, 3 restarts (all 34h ago) — currently stable.
-- `intentional-failure-5b555f7c-8ksd9`: Running, 1/1, 0 restarts — healthy.
-- **`intentional-failure-785657f494-czzms`: 0/1, ImagePullBackOff, 0 restarts, age 4h55m — stuck unable to pull container image.**
-- `ollama-55754f5f7f-gpxkv`: Running, 1/1, 0 restarts — healthy.
-- Recent cluster events show successful `Pulled` / `Started` cycles for `python:3.12-slim` on node `k3d-github-runner-server-0`, confirming registry/network access works for other images.
-- No `FailedScheduling` events are present; the issue is purely image retrieval, not node placement.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52381465470">View GitHub Actions run</a></p>
+## Ollama AI assessment</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52392504722">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
