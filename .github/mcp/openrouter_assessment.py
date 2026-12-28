@@ -184,6 +184,7 @@ SAFE, NOT SAFE, or UNKNOWN
             func = tool_call.get("function", {})
             func_name = func.get("name")
             func_args = func.get("arguments", {})
+            tool_call_id = tool_call.get("id")
             if isinstance(func_args, str):
                 try:
                     func_args = json.loads(func_args)
@@ -193,10 +194,13 @@ SAFE, NOT SAFE, or UNKNOWN
             print(f"[AI Agent Tool Call] {func_name}({func_args})", file=sys.stderr)
             tool_output = execute_tool(func_name, func_args)
 
-            messages.append({
+            tool_msg = {
                 "role": "tool",
                 "content": str(tool_output)
-            })
+            }
+            if tool_call_id:
+                tool_msg["tool_call_id"] = tool_call_id
+            messages.append(tool_msg)
 
     answer = ""
     for msg in reversed(messages):
