@@ -76,7 +76,7 @@ def main():
     except OSError:
         pass
 
-    ollama_report = "Ollama assessment not available."
+    ollama_report = "OpenRouter assessment not available."
     try:
         ollama_report = open("/tmp/ollama-assessment.txt", "r", encoding="utf-8").read().strip()
     except OSError:
@@ -145,7 +145,7 @@ def main():
         f"- Assessment: {'SAFE' if safe else 'NOT SAFE'}",
         f"- Deployment state: {DEPLOYMENT_STATUS}",
         "",
-        "## AI Agent Thinking & Ollama Analysis",
+        "## AI Agent Thinking & OpenRouter Analysis",
         ollama_report,
         "",
         "## MCP workflow result",

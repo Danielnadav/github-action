@@ -89,12 +89,6 @@ jobs:
             --from-literal=GH_TOKEN="$GH_TOKEN" \
             --dry-run=client -o yaml | kubectl apply -f -
 
-      - name: Deploy Ollama
-        run: |
-          kubectl apply -n github-actions -f .github/ollama/ollama.yaml
-          kubectl rollout status -n github-actions deployment/ollama --timeout=600s
-          kubectl exec -n github-actions deployment/ollama -- ollama pull qwen2.5:1.5b
-
       - name: Deploy GitHub MCP Server
         env:
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
@@ -154,6 +148,7 @@ jobs:
         if: ${{ always() }}
         env:
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.openrouter }}
         run: |
           kubectl apply -n github-actions -f .github/mcp/assessment-rbac.yaml
           DEPLOYMENT_STATUS=$(kubectl get deployments -n github-actions -o jsonpath='{range .items[*]}{.metadata.name}={.status.readyReplicas}/{.spec.replicas};{end}')
@@ -162,7 +157,7 @@ jobs:
           kubectl create configmap github-mcp-assessment-script \
             --namespace github-actions \
             --from-file=assess_deployment.py=.github/mcp/assess_deployment.py \
-            --from-file=ollama_assessment.py=.github/mcp/ollama_assessment.py \
+            --from-file=openrouter_assessment.py=.github/mcp/openrouter_assessment.py \
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl create configmap github-mcp-pod-evidence \
             --namespace github-actions \
@@ -174,8 +169,8 @@ jobs:
             --from-literal=GITHUB_RUN_ID="${GITHUB_RUN_ID}" \
             --from-literal=GITHUB_SHA="${GITHUB_SHA}" \
             --from-literal=DEPLOYMENT_STATUS="$DEPLOYMENT_STATUS" \
-            --from-literal=OLLAMA_URL="http://ollama.github-actions:11434" \
-            --from-literal=OLLAMA_MODEL="qwen2.5:1.5b" \
+            --from-literal=OPENROUTER_API_KEY="$OPENROUTER_API_KEY" \
+            --from-literal=OPENROUTER_MODEL="openrouter/free" \
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl apply -n github-actions -f .github/mcp/github-mcp-assessment-pod.yaml
 

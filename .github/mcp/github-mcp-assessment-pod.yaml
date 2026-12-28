@@ -11,10 +11,10 @@ spec:
       command: ["/bin/sh", "-c"]
       args:
         - |
-          python3 /scripts/ollama_assessment.py >/tmp/ollama-assessment.txt
+          python3 /scripts/openrouter_assessment.py >/tmp/ollama-assessment.txt
           python3 /scripts/assess_deployment.py >/tmp/deterministic-assessment.txt
           cat /tmp/deterministic-assessment.txt
-          printf '\n## Ollama AI assessment\n'
+          printf '\n## OpenRouter AI assessment\n'
           cat /tmp/ollama-assessment.txt
       env:
         - name: MCP_ENDPOINT
