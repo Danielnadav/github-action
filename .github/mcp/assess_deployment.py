@@ -90,18 +90,20 @@ def main():
         logs_result = rpc("tools/call", {"name": "get_job_logs", "arguments": {"owner": OWNER, "repo": REPO, "run_id": int(RUN_ID), "failed_only": True, "return_content": True, "tail_lines": 200}}, 3)
         failed_logs = get_text(logs_result)
 
-    unsafe = "Not Ready" in DEPLOYMENT_STATUS or "failure" in run_text.lower() or "cancelled" in run_text.lower()
-    if "ImagePullBackOff" in pod_evidence or "CrashLoopBackOff" in pod_evidence or "Error" in pod_evidence:
-        unsafe = True
+    unsafe = False
     for deployment in DEPLOYMENT_STATUS.split(";"):
         if "=" not in deployment:
             continue
-        _, replicas = deployment.rsplit("=", 1)
+        name, replicas = deployment.rsplit("=", 1)
         if "/" not in replicas:
             continue
         ready, desired = replicas.split("/", 1)
         if desired and ready != desired:
             unsafe = True
+    if "ImagePullBackOff" in pod_evidence or "CrashLoopBackOff" in pod_evidence or "ErrImagePull" in pod_evidence or "Error" in pod_evidence:
+        unsafe = True
+    if "failure" in run_text.lower() or "cancelled" in run_text.lower() or "Not Ready" in DEPLOYMENT_STATUS:
+        unsafe = True
     safe = not unsafe
 
     remediation = ""
