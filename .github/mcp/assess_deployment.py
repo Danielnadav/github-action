@@ -220,31 +220,30 @@ spec:
         }
 
         try:
-            # 1. Ensure branch 'head' exists from base 'base'
+            # 1. Fetch latest base branch tip (devops) to ensure no divergence conflicts
             ref_url = f"{api_base}/git/ref/heads/{base}"
             req = urllib.request.Request(ref_url, headers=headers)
             with urllib.request.urlopen(req) as resp:
                 base_ref_data = json.loads(resp.read().decode("utf-8"))
             base_sha = base_ref_data["object"]["sha"]
 
-            # Try to create branch 'head' (if it already exists, update/force it)
+            # 2. Create branch 'head' from the freshest base tip
             create_ref_url = f"{api_base}/git/refs"
             ref_payload = {"ref": f"refs/heads/{head}", "sha": base_sha}
             try:
                 req = urllib.request.Request(create_ref_url, data=json.dumps(ref_payload).encode("utf-8"), headers=headers, method="POST")
                 with urllib.request.urlopen(req) as resp:
                     pass
-            except urllib.error.HTTPError as e:
-                # If ref already exists, update it
+            except urllib.error.HTTPError:
+                # If ref already exists, update/reset it to latest base tip
                 update_ref_url = f"{api_base}/git/refs/heads/{head}"
                 update_payload = {"sha": base_sha, "force": True}
                 req = urllib.request.Request(update_ref_url, data=json.dumps(update_payload).encode("utf-8"), headers=headers, method="PATCH")
                 with urllib.request.urlopen(req) as resp:
                     pass
 
-            # 2. Create or update file .github/mcp/failing-deployment.yaml on branch 'head' via GitHub contents API
+            # 3. Create or update file .github/mcp/failing-deployment.yaml on branch 'head' via GitHub contents API
             file_url = f"{api_base}/contents/.github/mcp/failing-deployment.yaml"
-            # Get existing file sha if any
             file_sha = None
             try:
                 req = urllib.request.Request(f"{file_url}?ref={head}", headers=headers)
