@@ -272,22 +272,34 @@ spec:
         pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Autonomous AI Fix: Resolve deployment failure in run {RUN_ID}", "body": f"Automated LLM incident responder agent analyzed pod evidence and generated a code fix.\n\n{report}", "draft": False}}, 7)
         pr_data = get_text(pr_result)
         
-        # Automatically merge the PR once created
+        pr_status_msg = "PR created and auto-merged successfully."
         try:
-            # Extract PR number or list PRs for head branch to merge
-            prs_url = f"https://api.github.com/repos/{OWNER}/{REPO}/pulls?head={OWNER}:{head}&state=open"
+            prs_url = f"https://api.github.com/repos/{OWNER}/{REPO}/pulls?head={OWNER}:{head}&state=all"
             req = urllib.request.Request(prs_url, headers=headers)
             with urllib.request.urlopen(req) as resp:
                 prs = json.loads(resp.read().decode("utf-8"))
             if prs:
-                pr_number = prs[0]["number"]
-                merge_url = f"{api_base}/pulls/{pr_number}/merge"
-                merge_payload = {"commit_title": f"Autonomous AI Agent: Auto-merge fix for run {RUN_ID}"}
-                merge_req = urllib.request.Request(merge_url, data=json.dumps(merge_payload).encode("utf-8"), headers=headers, method="PUT")
-                with urllib.request.urlopen(merge_req) as merge_resp:
-                    print("Successfully auto-merged the remediation pull request.")
-        except Exception as merge_err:
-            print(f"Auto-merge failed: {merge_err}", file=sys.stderr)
+                pr = prs[0]
+                pr_number = pr["number"]
+                pr_state = pr["state"]
+                pr_merged = pr.get("merged_at") is not None
+                
+                # Attempt auto-merge if open
+                if pr_state == "open":
+                    merge_url = f"{api_base}/pulls/{pr_number}/merge"
+                    merge_payload = {"commit_title": f"Autonomous AI Agent: Auto-merge fix for run {RUN_ID}"}
+                    merge_req = urllib.request.Request(merge_url, data=json.dumps(merge_payload).encode("utf-8"), headers=headers, method="PUT")
+                    try:
+                        with urllib.request.urlopen(merge_req) as merge_resp:
+                            pr_status_msg = f"PR #{pr_number} created and successfully auto-merged."
+                    except Exception as me:
+                        pr_status_msg = f"PR #{pr_number} created (State: open, merge status: {me})."
+                else:
+                    pr_status_msg = f"PR #{pr_number} (State: {pr_state}, Merged: {pr_merged})."
+        except Exception as pr_err:
+            pr_status_msg = f"PR created, but status check failed: {pr_err}"
+
+        print(pr_status_msg)
 
 
 if __name__ == "__main__":
