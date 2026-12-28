@@ -198,12 +198,20 @@ spec:
         with open(".github/mcp/failing-deployment.yaml", "w", encoding="utf-8") as f:
             f.write(fix_yaml)
 
-        # Execute git commands directly to commit and push the fix branch
+        # Also save the markdown report locally for reference, but do NOT commit it to the remediation branch so the PR contains strictly the code fix diff.
+        os.makedirs(".github/reports", exist_ok=True)
+        report_path = f".github/reports/deployment-{RUN_ID}.md"
+        with open(report_path, "w", encoding="utf-8") as f:
+            f.write(report)
+
+        # Execute git commands directly to commit and push the fix branch (strictly the code fix file)
         import subprocess
         try:
             subprocess.run(["git", "config", "--global", "user.name", "github-actions[bot]"], check=True)
             subprocess.run(["git", "config", "--global", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
             subprocess.run(["git", "checkout", "-B", head], check=True)
+            # Ensure report file is removed/ignored on this branch so PR contains strictly code fix
+            subprocess.run(["git", "rm", "-f", report_path], check=True, stderr=subprocess.DEVNULL)
             subprocess.run(["git", "add", ".github/mcp/failing-deployment.yaml"], check=True)
             subprocess.run(["git", "commit", "-m", f"Autonomous AI Agent: Fix deployment error in run {RUN_ID}"], check=True)
             repo_url = f"https://x-access-token:{TOKEN}@github.com/{OWNER}/{REPO}.git"
