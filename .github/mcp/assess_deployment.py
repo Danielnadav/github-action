@@ -204,20 +204,71 @@ spec:
         with open(report_path, "w", encoding="utf-8") as f:
             f.write(report)
 
-        # Execute git commands directly to commit and push the fix branch (strictly the code fix file)
-        import subprocess
+        # Execute git commands using GitHub MCP API or urllib instead of local git command-line tool (since python:3.12-slim container doesn't have git installed)
+        # Instead of calling git binary, we can use GitHub API / MCP tools or python file writing if needed, OR create the commit via MCP tools if available.
+        # Wait, does MCP server have file/repo commit tools? Let's check github-mcp server toolsets or create/update file tool.
+        # Alternatively, we can use urllib to call GitHub REST API to create/update the file and create the pull request.
+        import urllib.request
+        import base64
+
+        api_base = f"https://api.github.com/repos/{OWNER}/{REPO}"
+        headers = {
+            "Authorization": f"Bearer {TOKEN}",
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json",
+            "User-Agent": "github-actions-ai-review",
+        }
+
         try:
-            subprocess.run(["git", "config", "--global", "user.name", "github-actions[bot]"], check=True)
-            subprocess.run(["git", "config", "--global", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
-            subprocess.run(["git", "checkout", "--orphan", head], check=True)
-            subprocess.run(["git", "reset"], check=True)
-            subprocess.run(["git", "add", ".github/mcp/failing-deployment.yaml"], check=True)
-            subprocess.run(["git", "commit", "-m", f"Autonomous AI Agent: Fix deployment error in run {RUN_ID}"], check=True)
-            repo_url = f"https://x-access-token:{TOKEN}@github.com/{OWNER}/{REPO}.git"
-            subprocess.run(["git", "push", repo_url, head, "--force"], check=True)
-            print("Successfully committed and pushed code fix via git.")
+            # 1. Ensure branch 'head' exists from base 'base'
+            ref_url = f"{api_base}/git/ref/heads/{base}"
+            req = urllib.request.Request(ref_url, headers=headers)
+            with urllib.request.urlopen(req) as resp:
+                base_ref_data = json.loads(resp.read().decode("utf-8"))
+            base_sha = base_ref_data["object"]["sha"]
+
+            # Try to create branch 'head' (if it already exists, update/force it)
+            create_ref_url = f"{api_base}/git/refs"
+            ref_payload = {"ref": f"refs/heads/{head}", "sha": base_sha}
+            try:
+                req = urllib.request.Request(create_ref_url, data=json.dumps(ref_payload).encode("utf-8"), headers=headers, method="POST")
+                with urllib.request.urlopen(req) as resp:
+                    pass
+            except urllib.error.HTTPError as e:
+                # If ref already exists, update it
+                update_ref_url = f"{api_base}/git/refs/heads/{head}"
+                update_payload = {"sha": base_sha, "force": True}
+                req = urllib.request.Request(update_ref_url, data=json.dumps(update_payload).encode("utf-8"), headers=headers, method="PATCH")
+                with urllib.request.urlopen(req) as resp:
+                    pass
+
+            # 2. Create or update file .github/mcp/failing-deployment.yaml on branch 'head' via GitHub contents API
+            file_url = f"{api_base}/contents/.github/mcp/failing-deployment.yaml"
+            # Get existing file sha if any
+            file_sha = None
+            try:
+                req = urllib.request.Request(f"{file_url}?ref={head}", headers=headers)
+                with urllib.request.urlopen(req) as resp:
+                    file_data = json.loads(resp.read().decode("utf-8"))
+                    file_sha = file_data.get("sha")
+            except urllib.error.HTTPError:
+                pass
+
+            file_payload = {
+                "message": f"Autonomous AI Agent: Fix deployment error in run {RUN_ID}",
+                "content": base64.b64encode(fix_yaml.encode("utf-8")).decode("utf-8"),
+                "branch": head,
+            }
+            if file_sha:
+                file_payload["sha"] = file_sha
+
+            req = urllib.request.Request(file_url, data=json.dumps(file_payload).encode("utf-8"), headers=headers, method="PUT")
+            with urllib.request.urlopen(req) as resp:
+                pass
+
+            print("Successfully committed and pushed code fix via GitHub API.")
         except Exception as e:
-            print(f"Git operations failed: {e}", file=sys.stderr)
+            print(f"GitHub API operations failed: {e}", file=sys.stderr)
 
         pr_result = rpc("tools/call", {"name": "create_pull_request", "arguments": {"owner": OWNER, "repo": REPO, "head": head, "base": base, "title": f"Autonomous AI Fix: Resolve deployment failure in run {RUN_ID}", "body": f"Automated LLM incident responder agent analyzed pod evidence and generated a code fix.\n\n{report}", "draft": False}}, 7)
         get_text(pr_result)
