@@ -209,9 +209,8 @@ spec:
         try:
             subprocess.run(["git", "config", "--global", "user.name", "github-actions[bot]"], check=True)
             subprocess.run(["git", "config", "--global", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
-            subprocess.run(["git", "checkout", "-B", head], check=True)
-            # Ensure report file is removed/ignored on this branch so PR contains strictly code fix
-            subprocess.run(["git", "rm", "-f", report_path], check=True, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "checkout", "--orphan", head], check=True)
+            subprocess.run(["git", "reset"], check=True)
             subprocess.run(["git", "add", ".github/mcp/failing-deployment.yaml"], check=True)
             subprocess.run(["git", "commit", "-m", f"Autonomous AI Agent: Fix deployment error in run {RUN_ID}"], check=True)
             repo_url = f"https://x-access-token:{TOKEN}@github.com/{OWNER}/{REPO}.git"
