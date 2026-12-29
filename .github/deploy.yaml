@@ -13,7 +13,7 @@ spec:
       containers:
         - name: runner
           image: ghcr.io/actions/actions-runner:latest
-          command: ["/bin/bash", "-c"]
-          args: ["trap 'exit 0' SIGINT SIGTERM; while :; do sleep 1; done"]
+
+
           securityContext:
             runAsUser: 1000
