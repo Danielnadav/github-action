@@ -44,25 +44,10 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: k3d-ephemeral-scale-set
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Install k3d and kubectl
-        run: |
-          if ! command -v k3d >/dev/null 2>&1; then
-            curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
-          fi
-
-      - name: Create or reuse k3d cluster
-        run: |
-          if k3d cluster get github-runner >/dev/null 2>&1; then
-            k3d kubeconfig merge github-runner --kubeconfig-switch-context
-            kubectl wait --for=condition=Ready node --all --timeout=300s
-          else
-            k3d cluster create github-runner --servers 1 --agents 1 --api-port 6443 --k3s-arg "--disable=traefik@server:0"
-          fi
 
       - name: Create GitHub runner secret
         env:
