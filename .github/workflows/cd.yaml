@@ -103,7 +103,6 @@ jobs:
         run: |
           echo "Running post-deployment smoke tests & health probes..."
           kubectl rollout status -n github-actions deployment/github-mcp-server --timeout=60s
-          kubectl rollout status -n github-actions deployment/github-runner --timeout=60s
           echo "Smoke tests passed successfully."
 
       - name: Deploy runner
