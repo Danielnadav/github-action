@@ -90,11 +90,6 @@ jobs:
           kubectl rollout status -n github-actions deployment/github-mcp-server --timeout=60s
           echo "Smoke tests passed successfully."
 
-      - name: Deploy runner
-        run: |
-          kubectl apply -n github-actions -f .github/deploy.yaml
-          kubectl rollout status -n github-actions deployment/github-runner --timeout=600s
-
       - name: Verify GitHub MCP Server
         env:
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
