@@ -119,6 +119,8 @@ def main():
             "role": "user",
             "content": f"""You are an expert Kubernetes and DevOps incident responder with access to dynamic diagnostic tools (kubectl describe, kubectl logs, reading repository files).
 
+Note: The main CD workflow file is located at `.github/workflows/cd.yaml` (there is no main.yml).
+
 Analyze the deployment status and initial pod evidence below. Pay extremely close attention to container states, reason fields (such as ImagePullBackOff, CrashLoopBackOff, OOMKilled), and Kubernetes events. Do NOT hallucinate node toleration or node selector issues unless there is explicit event evidence stating a scheduling failure (FailedScheduling).
 
 Deployment status:
