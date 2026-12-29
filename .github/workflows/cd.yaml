@@ -57,23 +57,11 @@ jobs:
 
       - name: Create or reuse k3d cluster
         run: |
-          export DOCKER_HOST="unix://$HOME/.docker/run/docker.sock"
-
-          DOCKER_BIN="$(command -v docker 2>/dev/null || true)"
-          if [[ -z "$DOCKER_BIN" && -x /Applications/Docker.app/Contents/Resources/bin/docker ]]; then
-            DOCKER_BIN=/Applications/Docker.app/Contents/Resources/bin/docker
-          fi
-
-          if [[ -z "$DOCKER_BIN" ]] || ! "$DOCKER_BIN" info >/dev/null 2>&1; then
-            echo "Docker Desktop is not reachable at $DOCKER_HOST" >&2
-            exit 1
-          fi
-
           if k3d cluster get github-runner >/dev/null 2>&1; then
             k3d kubeconfig merge github-runner --kubeconfig-switch-context
             kubectl wait --for=condition=Ready node --all --timeout=300s
           else
-            k3d cluster create github-runner --servers 1 --agents 1
+            k3d cluster create github-runner --servers 1 --agents 1 --api-port 6443 --k3s-arg "--disable=traefik@server:0"
           fi
 
       - name: Create GitHub runner secret
