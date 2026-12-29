@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-29 16:57 UTC from ref <strong>devops</strong> at commit <code>a572e2e15756</code></div>
+    <div class="meta">Generated 2026-12-29 17:00 UTC from ref <strong>devops</strong> at commit <code>503614184fa7</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Not Ready</div>
@@ -35,9 +35,9 @@
     <h2>AI/MCP Deployment Assessment</h2>
     <pre># Deployment assessment
 
-- Run: 52569096322
-- Commit: a572e2e15756664afd937f45b6d7ef30f1889c29
-- Assessment: NOT SAFE
+- Run: 52569568498
+- Commit: 503614184fa78288001569364c8763a25d82e542
+- Assessment: SAFE
 - Deployment state: github-mcp-server=1/1;
 
 ## AI Agent Thinking &amp; OpenRouter Analysis
@@ -48,39 +48,87 @@ INFO
 SAFE
 
 ### Root Cause Analysis
-The pod **github-mcp-server-6c9db455db-8xbbl** is in a healthy **Running** state with **0 restarts**. All Kubernetes events indicate successful scheduling, image pull, container creation, and startup. The application logs show the server started correctly on port 8082. No container crashes, image pull errors, or OOM kills are present, so there is no failure to remediate.
+No failure or misconfiguration occurred. The `github-mcp-server` deployment is fully rolled out at 1/1 replica. The pod `github-mcp-server-6c9db455db-8xbbl` is Running with 0 restarts, all readiness and liveness probes are passing, and the application logs confirm the HTTP server is listening on `:8082` and handling MCP sessions normally. The only notable log item is a non-fatal WARNING that multi-round-trip mutation tools are disabled because `GITHUB_MCP_SERVER_MRTR_STATE_KEY` is not configured; this does not affect core server operation.
 
 ### Step-by-Step Remediation
-1. **No action required** – the deployment is operating as expected.  
-2. If you suspect future issues, monitor the pod and logs regularly (`kubectl get pods`, `kubectl logs &lt;pod&gt;`).  
-3. Ensure the secret `github-mcp-token` exists and contains the `token` key if the `GITHUB_PERSONAL_ACCESS_TOKEN` environment variable is expected to be provided.
+No remediation is required because there is no incident. If the team wants to enable multi-round-trip mutation tools, apply the following optional configuration:
+
+1. Create or update a Kubernetes secret containing the encryption key:
+```bash
+kubectl create secret generic github-mcp-token \
+  --from-literal=token=&lt;existing-pat&gt; \
+  --from-literal=mrtr-state-key=&lt;32-byte-encryption-key&gt; \
+  -n github-actions \
+  --dry-run=client -o yaml | kubectl apply -f -
+```
+
+2. Add the environment variable to the Deployment spec:
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-mcp-server
+  namespace: github-actions
+spec:
+  template:
+    spec:
+      containers:
+        - name: github-mcp-server
+          env:
+            - name: GITHUB_PERSONAL_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: github-mcp-token
+                  key: token
+            - name: GITHUB_MCP_SERVER_MRTR_STATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: github-mcp-token
+                  key: mrtr-state-key
+```
+
+3. Rollout the change:
+```bash
+kubectl rollout restart deployment/github-mcp-server -n github-actions
+kubectl rollout status deployment/github-mcp-server -n github-actions
+```
 
 ### Pod Findings &amp; Event Summary
-- Pod `github-mcp-server-6c9db455db-8xbbl` is **Running**, **Ready 1/1**, **Restart Count 0**.  
-- Recent events: `Scheduled`, `Pulling`, `Pulled`, `Created`, `Started` – all marked **Normal**.  
-- Logs show successful server startup (`HTTP server listening` on `:8082`) and no error messages.  
-- No container state issues (e.g., CrashLoopBackOff, ImagePullBackOff, OOMKilled).  
-- Tolerations for `node.kubernetes.io/not-ready` and `node.kubernetes.io/unreachable` are present, allowing scheduling on the current node.
+- Pod `github-mcp-server-6c9db455db-8xbbl`: 1/1 Ready, Running, 0 restarts, 2m45s old.
+- Node: `k3d-github-runner-server-0`, IP: `10.42.0.132`.
+- All conditions True: `PodReadyToStartContainers`, `Initialized`, `Ready`, `ContainersReady`, `PodScheduled`.
+- QoS Class: `BestEffort`; no node selectors; tolerations are default NoExecute for `node.kubernetes.io/not-ready` and `node.kubernetes.io/unreachable`.
+- Events: `Scheduled`, `Pulling` image `ghcr.io/github/github-mcp-server:latest`, `Pulled` (21.323s), `Created`, `Started` — all `Normal`.
+- Logs: server `v2.4.2` started, HTTP server listening on `:8082`, MCP endpoints registered, repeated session connect/disconnect cycles with no errors.
+- Warning only: `multi-round-trip mutation tools disabled: request-state encryption key is not configured` (`GITHUB_MCP_SERVER_MRTR_STATE_KEY`).
 
 ## MCP workflow result
-{&quot;id&quot;:52569096322,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:149,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;a572e2e15756664afd937f45b6d7ef30f1889c29&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Autonomous AI Agent: Auto-merge fix for run 52552059146\n\nAutonomous AI Fix: Resolve deployment failure in run 52552059146&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52569096322&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-29T16:56:31Z&quot;,&quot;updated_at&quot;:&quot;2026-12-29T16:56:37Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-29T16:56:31Z&quot;}
+{&quot;id&quot;:52569568498,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:150,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;503614184fa78288001569364c8763a25d82e542&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;PR fix&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52569568498&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-29T16:59:13Z&quot;,&quot;updated_at&quot;:&quot;2026-12-29T16:59:19Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-29T16:59:13Z&quot;}
 
 ## Failed job logs
-{&quot;failed_jobs&quot;:0,&quot;message&quot;:&quot;No failed jobs found in this workflow run&quot;,&quot;run_id&quot;:52569096322,&quot;total_jobs&quot;:1}
+No failed logs reported.
 
 ## Pod evidence
-NAME                                 READY   STATUS    RESTARTS   AGE   IP            NODE                         NOMINATED NODE   READINESS GATES
-github-mcp-server-6c9db455db-8xbbl   1/1     Running   0          37s   10.42.0.132   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+NAME                                 READY   STATUS    RESTARTS   AGE     IP            NODE                         NOMINATED NODE   READINESS GATES
+github-mcp-server-6c9db455db-8xbbl   1/1     Running   0          2m45s   10.42.0.132   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
 LAST SEEN   TYPE     REASON              OBJECT                                    MESSAGE
-36s         Normal   Scheduled           pod/github-mcp-server-6c9db455db-8xbbl    Successfully assigned github-actions/github-mcp-server-6c9db455db-8xbbl to k3d-github-runner-server-0
-37s         Normal   SuccessfulCreate    replicaset/github-mcp-server-6c9db455db   Created pod: github-mcp-server-6c9db455db-8xbbl
-37s         Normal   ScalingReplicaSet   deployment/github-mcp-server              Scaled up replica set github-mcp-server-6c9db455db from 0 to 1
-35s         Normal   Pulling             pod/github-mcp-server-6c9db455db-8xbbl    Pulling image &quot;ghcr.io/github/github-mcp-server:latest&quot;
-14s         Normal   Pulled              pod/github-mcp-server-6c9db455db-8xbbl    Successfully pulled image &quot;ghcr.io/github/github-mcp-server:latest&quot; in 21.323s (21.323s including waiting). Image size: 18035186 bytes.
-14s         Normal   Created             pod/github-mcp-server-6c9db455db-8xbbl    Container created
-14s         Normal   Started             pod/github-mcp-server-6c9db455db-8xbbl    Container started
+2m45s       Normal   Scheduled           pod/github-mcp-server-6c9db455db-8xbbl    Successfully assigned github-actions/github-mcp-server-6c9db455db-8xbbl to k3d-github-runner-server-0
+2m46s       Normal   ScalingReplicaSet   deployment/github-mcp-server              Scaled up replica set github-mcp-server-6c9db455db from 0 to 1
+2m46s       Normal   SuccessfulCreate    replicaset/github-mcp-server-6c9db455db   Created pod: github-mcp-server-6c9db455db-8xbbl
+2m44s       Normal   Pulling             pod/github-mcp-server-6c9db455db-8xbbl    Pulling image &quot;ghcr.io/github/github-mcp-server:latest&quot;
+2m23s       Normal   Started             pod/github-mcp-server-6c9db455db-8xbbl    Container started
+2m23s       Normal   Created             pod/github-mcp-server-6c9db455db-8xbbl    Container created
+2m23s       Normal   Pulled              pod/github-mcp-server-6c9db455db-8xbbl    Successfully pulled image &quot;ghcr.io/github/github-mcp-server:latest&quot; in 21.323s (21.323s including waiting). Image size: 18035186 bytes.
+2m8s        Normal   Started             pod/github-mcp-assessment                 Container started
+2m7s        Normal   Scheduled           pod/github-mcp-assessment                 Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
+2m8s        Normal   Created             pod/github-mcp-assessment                 Container created
+2m8s        Normal   Pulled              pod/github-mcp-assessment                 Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+3s          Normal   Scheduled           pod/github-mcp-check                      Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+3s          Normal   Started             pod/github-mcp-check                      Container started
+3s          Normal   Created             pod/github-mcp-check                      Container created
+3s          Normal   Pulled              pod/github-mcp-check                      Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
 
 ## Pod descriptions and recent logs
 
@@ -113,13 +161,13 @@ Node-Selectors:              &lt;none&gt;
 Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
 Events:
-  Type    Reason     Age   From               Message
-  ----    ------     ----  ----               -------
-  Normal  Scheduled  36s   default-scheduler  Successfully assigned github-actions/github-mcp-server-6c9db455db-8xbbl to k3d-github-runner-server-0
-  Normal  Pulling    35s   kubelet            spec.containers{github-mcp-server}: Pulling image &quot;ghcr.io/github/github-mcp-server:latest&quot;
-  Normal  Pulled     14s   kubelet            spec.containers{github-mcp-server}: Successfully pulled image &quot;ghcr.io/github/github-mcp-server:latest&quot; in 21.323s (21.323s including waiting). Image size: 18035186 bytes.
-  Normal  Created    14s   kubelet            spec.containers{github-mcp-server}: Container created
-  Normal  Started    14s   kubelet            spec.containers{github-mcp-server}: Container started
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  2m45s  default-scheduler  Successfully assigned github-actions/github-mcp-server-6c9db455db-8xbbl to k3d-github-runner-server-0
+  Normal  Pulling    2m44s  kubelet            spec.containers{github-mcp-server}: Pulling image &quot;ghcr.io/github/github-mcp-server:latest&quot;
+  Normal  Pulled     2m23s  kubelet            spec.containers{github-mcp-server}: Successfully pulled image &quot;ghcr.io/github/github-mcp-server:latest&quot; in 21.323s (21.323s including waiting). Image size: 18035186 bytes.
+  Normal  Created    2m23s  kubelet            spec.containers{github-mcp-server}: Container created
+  Normal  Started    2m23s  kubelet            spec.containers{github-mcp-server}: Container started
 
 --- recent logs ---
 time=2026-12-29T16:57:07.737Z level=INFO msg=&quot;starting server&quot; version=v2.4.2 host=&quot;&quot; lockdownEnabled=false readOnly=false insidersMode=false
@@ -127,17 +175,35 @@ time=2026-12-29T16:57:07.738Z level=WARN msg=&quot;multi-round-trip mutation too
 time=2026-12-29T16:57:07.822Z level=INFO msg=&quot;MCP endpoints registered&quot; baseURL=&quot;&quot;
 time=2026-12-29T16:57:07.822Z level=INFO msg=&quot;OAuth protected resource endpoints registered&quot; baseURL=&quot;&quot;
 time=2026-12-29T16:57:07.822Z level=INFO msg=&quot;HTTP server listening&quot; addr=:8082
+time=2026-12-29T16:57:34.180Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T16:57:34.180Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:57:34.181Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:57:34.185Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T16:57:34.185Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:57:34.185Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:57:34.194Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T16:57:34.194Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:57:34.698Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:57:34.702Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T16:57:34.702Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:57:35.064Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:57:37.863Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T16:57:37.863Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:57:39.072Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:59:27.628Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T16:59:27.628Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:59:27.628Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:59:27.631Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T16:59:27.631Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:59:27.631Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:59:27.664Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T16:59:27.664Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T16:59:27.668Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
-## Recommended Remediation
-1. Inspect the failed workflow run logs using `get_job_logs`.
-2. Check pod events and describe output using kubectl evidence.
-3. Submit a patch via pull request fixing the misconfiguration.
 
 
 ## Result
-The deployment or workflow result is not safe to approve without fixes.
-Successfully committed and pushed code fix via GitHub API.
-PR #62 created and successfully auto-merged.
+The deployed resources are ready and the workflow result is successful.
 
 ## OpenRouter AI assessment
 ### Severity
@@ -147,20 +213,60 @@ INFO
 SAFE
 
 ### Root Cause Analysis
-The pod **github-mcp-server-6c9db455db-8xbbl** is in a healthy **Running** state with **0 restarts**. All Kubernetes events indicate successful scheduling, image pull, container creation, and startup. The application logs show the server started correctly on port 8082. No container crashes, image pull errors, or OOM kills are present, so there is no failure to remediate.
+No failure or misconfiguration occurred. The `github-mcp-server` deployment is fully rolled out at 1/1 replica. The pod `github-mcp-server-6c9db455db-8xbbl` is Running with 0 restarts, all readiness and liveness probes are passing, and the application logs confirm the HTTP server is listening on `:8082` and handling MCP sessions normally. The only notable log item is a non-fatal WARNING that multi-round-trip mutation tools are disabled because `GITHUB_MCP_SERVER_MRTR_STATE_KEY` is not configured; this does not affect core server operation.
 
 ### Step-by-Step Remediation
-1. **No action required** – the deployment is operating as expected.  
-2. If you suspect future issues, monitor the pod and logs regularly (`kubectl get pods`, `kubectl logs &lt;pod&gt;`).  
-3. Ensure the secret `github-mcp-token` exists and contains the `token` key if the `GITHUB_PERSONAL_ACCESS_TOKEN` environment variable is expected to be provided.
+No remediation is required because there is no incident. If the team wants to enable multi-round-trip mutation tools, apply the following optional configuration:
+
+1. Create or update a Kubernetes secret containing the encryption key:
+```bash
+kubectl create secret generic github-mcp-token \
+  --from-literal=token=&lt;existing-pat&gt; \
+  --from-literal=mrtr-state-key=&lt;32-byte-encryption-key&gt; \
+  -n github-actions \
+  --dry-run=client -o yaml | kubectl apply -f -
+```
+
+2. Add the environment variable to the Deployment spec:
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-mcp-server
+  namespace: github-actions
+spec:
+  template:
+    spec:
+      containers:
+        - name: github-mcp-server
+          env:
+            - name: GITHUB_PERSONAL_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: github-mcp-token
+                  key: token
+            - name: GITHUB_MCP_SERVER_MRTR_STATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: github-mcp-token
+                  key: mrtr-state-key
+```
+
+3. Rollout the change:
+```bash
+kubectl rollout restart deployment/github-mcp-server -n github-actions
+kubectl rollout status deployment/github-mcp-server -n github-actions
+```
 
 ### Pod Findings &amp; Event Summary
-- Pod `github-mcp-server-6c9db455db-8xbbl` is **Running**, **Ready 1/1**, **Restart Count 0**.  
-- Recent events: `Scheduled`, `Pulling`, `Pulled`, `Created`, `Started` – all marked **Normal**.  
-- Logs show successful server startup (`HTTP server listening` on `:8082`) and no error messages.  
-- No container state issues (e.g., CrashLoopBackOff, ImagePullBackOff, OOMKilled).  
-- Tolerations for `node.kubernetes.io/not-ready` and `node.kubernetes.io/unreachable` are present, allowing scheduling on the current node.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52569096322">View GitHub Actions run</a></p>
+- Pod `github-mcp-server-6c9db455db-8xbbl`: 1/1 Ready, Running, 0 restarts, 2m45s old.
+- Node: `k3d-github-runner-server-0`, IP: `10.42.0.132`.
+- All conditions True: `PodReadyToStartContainers`, `Initialized`, `Ready`, `ContainersReady`, `PodScheduled`.
+- QoS Class: `BestEffort`; no node selectors; tolerations are default NoExecute for `node.kubernetes.io/not-ready` and `node.kubernetes.io/unreachable`.
+- Events: `Scheduled`, `Pulling` image `ghcr.io/github/github-mcp-server:latest`, `Pulled` (21.323s), `Created`, `Started` — all `Normal`.
+- Logs: server `v2.4.2` started, HTTP server listening on `:8082`, MCP endpoints registered, repeated session connect/disconnect cycles with no errors.
+- Warning only: `multi-round-trip mutation tools disabled: request-state encryption key is not configured` (`GITHUB_MCP_SERVER_MRTR_STATE_KEY`).</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52569568498">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
