@@ -33,8 +33,13 @@ def execute_tool(name, arguments):
             file_path = arguments.get("file_path")
             if ".." in file_path or file_path.startswith("/"):
                 return "Error: Invalid file path."
-            with open(file_path, "r", encoding="utf-8") as f:
-                return f.read()
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    return f.read()
+            except FileNotFoundError:
+                return f"Error: File '{file_path}' not found in repository workspace."
+            except Exception as fe:
+                return f"Error reading file '{file_path}': {str(fe)}"
         else:
             return f"Error: Unknown tool {name}"
     except Exception as e:
