@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-28 23:14 UTC from ref <strong>devops</strong> at commit <code>fa924fc5284c</code></div>
+    <div class="meta">Generated 2026-12-29 08:42 UTC from ref <strong>devops</strong> at commit <code>d748e4244dff</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
@@ -33,11 +33,10 @@
       <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-runner</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>intentional-failure</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
-    <pre>[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;github-runner-54bc7449d6-zbx8z&#x27;})
-# Deployment assessment
+    <pre># Deployment assessment
 
-- Run: 52406143463
-- Commit: fa924fc5284cb40d5fdb1634995c67644402955b
+- Run: 52483886418
+- Commit: d748e4244dffedbcbe69162a6e7afc2d5b7a84a8
 - Assessment: NOT SAFE
 - Deployment state: github-mcp-server=1/1;github-runner=1/1;intentional-failure=1/1;
 
@@ -49,90 +48,65 @@ INFO
 SAFE
 
 ### Root Cause Analysis
-- The only failure observed was in the `intentional-failure` deployment, which attempted to pull `busybox:nonexistent`. Kubernetes returned `ErrImagePull` and `ImagePullBackOff` because that image tag does not exist. The failed pod was deleted and its ReplicaSet was scaled down.
-- The currently running `intentional-failure` pod uses a working image and is `1/1 Ready`, so the deployment is healthy.
-- `github-runner` has 3 restarts from 37h ago; its current state is `Running`/`Ready` and logs show normal runner registration. There is no active `CrashLoopBackOff`, `OOMKilled`, or scheduling failure.
-- `github-mcp-server` is healthy with 0 restarts and normal session activity.
+All three deployment pods are in **Running** state with no error reasons (no `ImagePullBackOff`, `CrashLoopBackOff`, or `OOMKilled`). The Kubernetes events show only successful scheduling, pulling, creating, and starting of the `github-mcp-check` pod, and the long‑running pods (`github-mcp-server`, `github-runner`, `intentional-failure`) have stable container states and zero restart counts beyond the expected runner restarts. There is no evidence of scheduling failures, resource shortages, or configuration mis‑matches.
 
-### Step-by-Step Remediation
-1. Confirm current deployment health:
-   ```bash
-   kubectl get deploy -n github-actions
-   ```
-2. Ensure the `intentional-failure` deployment does not reference the invalid image tag. If it is meant to run, update the image:
-   ```yaml
-   apiVersion: apps/v1
-   kind: Deployment
-   metadata:
-     name: intentional-failure
-   spec:
-     replicas: 1
-     template:
-       spec:
-         containers:
-         - name: busybox
-           image: busybox:1.36
-   ```
-   If it is only a failure test, keep `replicas: 0` or delete the deployment.
-3. Monitor `github-runner` restarts. If restart count increases, inspect previous logs:
-   ```bash
-   kubectl logs deployment/github-runner -n github-actions --previous
-   ```
-   Verify the `github-runner-secret` token and that the pod has sufficient CPU/memory.
-4. Optionally add resource requests/limits to avoid `BestEffort` QoS and reduce eviction risk:
+### Step‑by‑Step Remediation
+No remediation is required. If you want to improve observability, consider the following optional steps:
+
+1. **Add resource requests/limits** to prevent future OOM conditions (example snippet):
    ```yaml
    resources:
      requests:
-       cpu: 100m
-       memory: 128Mi
+       memory: &quot;128Mi&quot;
+       cpu: &quot;100m&quot;
      limits:
-       cpu: 500m
-       memory: 512Mi
+       memory: &quot;256Mi&quot;
+       cpu: &quot;500m&quot;
    ```
+2. **Enable health checks** to detect application‑level failures early:
+   ```yaml
+   livenessProbe:
+     httpGet:
+       path: /health
+       port: 8082
+     initialDelaySeconds: 30
+     periodSeconds: 10
+   readinessProbe:
+     httpGet:
+       path: /ready
+       port: 8082
+     initialDelaySeconds: 5
+     periodSeconds: 5
+   ```
+3. **Monitor runner registration** logs for any `Runner connect error` spikes; the current logs show normal reconnection behavior.
 
 ### Pod Findings &amp; Event Summary
-- `github-mcp-server-6c9db455db-v68rh`: Running, 1/1 Ready, restarts 0, no events. Logs show normal session connect/disconnect activity.
-- `github-runner-54bc7449d6-zbx8z`: Running, 1/1 Ready, restarts 3 (37h ago), no events. Logs show runner registration; no current crash.
-- `intentional-failure-7cf66796cc-d2lvc`: Running, 1/1 Ready, restarts 0. Earlier ReplicaSet `intentional-failure-664b5c8876` pod `h74wq` had events: `Failed to pull image &quot;busybox:nonexistent&quot;`, `ErrImagePull`, `ImagePullBackOff`; pod was deleted and ReplicaSet scaled to 0. This is a past misconfiguration, not an active failure.
+- **github-mcp-server-6c9db455db-v68rh**: Running, 0 restarts, rapid connect/disconnect log messages but container stays up; no events.
+- **github-runner-54bc7449d6-zbx8z**: Running, 3 restarts (expected runner restarts), successfully registered and listening for jobs; no scheduling or image pull errors.
+- **intentional-failure-7cf66796cc-d2lvc**: Running, 0 restarts, busybox sleep loop; harmless placeholder pod.
+- **Cluster events**: Only successful `Scheduled`, `Pulled`, `Created`, `Started` events for the `github-mcp-check` pod; no `FailedScheduling` or `BackOff` events.
+- **All pods have `PodScheduled: True`** and tolerations for node not‑ready/unreachable, but no nodes are currently in a state that would trigger eviction.
+
+**Conclusion**: The deployment is healthy; no critical or warning‑level issues detected. Continuous monitoring is advised, but no immediate action is needed.
 
 ## MCP workflow result
-{&quot;id&quot;:52406143463,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:131,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;fa924fc5284cb40d5fdb1634995c67644402955b&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Add autonomous AI remediation and PR evidence block to deployment assessment report&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52406143463&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-28T23:12:59Z&quot;,&quot;updated_at&quot;:&quot;2026-12-28T23:13:04Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-28T23:12:59Z&quot;}
+{&quot;id&quot;:52483886418,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:132,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;d748e4244dffedbcbe69162a6e7afc2d5b7a84a8&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Add automated rollback on deployment rollout failure&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52483886418&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-29T08:41:45Z&quot;,&quot;updated_at&quot;:&quot;2026-12-29T08:41:50Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-29T08:41:45Z&quot;}
 
 ## Failed job logs
-No failed logs reported.
+{&quot;failed_jobs&quot;:0,&quot;message&quot;:&quot;No failed jobs found in this workflow run&quot;,&quot;run_id&quot;:52483886418,&quot;total_jobs&quot;:1}
 
 ## Pod evidence
 NAME                                   READY   STATUS    RESTARTS      AGE   IP            NODE                         NOMINATED NODE   READINESS GATES
-github-mcp-server-6c9db455db-v68rh     1/1     Running   0             37h   10.42.1.76    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-github-runner-54bc7449d6-zbx8z         1/1     Running   3 (37h ago)   37h   10.42.1.77    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-intentional-failure-7cf66796cc-d2lvc   1/1     Running   0             20m   10.42.0.155   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+github-mcp-server-6c9db455db-v68rh     1/1     Running   0             46h   10.42.1.76    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+github-runner-54bc7449d6-zbx8z         1/1     Running   3 (46h ago)   46h   10.42.1.77    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+intentional-failure-7cf66796cc-d2lvc   1/1     Running   0             9h    10.42.0.155   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
-20m         Normal    Started             pod/github-mcp-assessment                   Container started
-20m         Normal    Created             pod/github-mcp-assessment                   Container created
-20m         Normal    Pulled              pod/github-mcp-assessment                   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-19m         Normal    ScalingReplicaSet   deployment/intentional-failure              Scaled up replica set intentional-failure-664b5c8876 from 0 to 1
-16m         Normal    Pulling             pod/intentional-failure-664b5c8876-h74wq    Pulling image &quot;busybox:nonexistent&quot;
-19m         Normal    SuccessfulCreate    replicaset/intentional-failure-664b5c8876   Created pod: intentional-failure-664b5c8876-h74wq
-19m         Normal    Scheduled           pod/intentional-failure-664b5c8876-h74wq    Successfully assigned github-actions/intentional-failure-664b5c8876-h74wq to k3d-github-runner-server-0
-16m         Warning   Failed              pod/intentional-failure-664b5c8876-h74wq    Error: ErrImagePull
-16m         Warning   Failed              pod/intentional-failure-664b5c8876-h74wq    Failed to pull image &quot;busybox:nonexistent&quot;: rpc error: code = NotFound desc = failed to pull and unpack image &quot;docker.io/library/busybox:nonexistent&quot;: failed to resolve reference &quot;docker.io/library/busybox:nonexistent&quot;: docker.io/library/busybox:nonexistent: not found
-14m         Normal    BackOff             pod/intentional-failure-664b5c8876-h74wq    Back-off pulling image &quot;busybox:nonexistent&quot;
-15m         Warning   Failed              pod/intentional-failure-664b5c8876-h74wq    Error: ImagePullBackOff
-14m         Normal    SuccessfulDelete    replicaset/intentional-failure-664b5c8876   Deleted pod: intentional-failure-664b5c8876-h74wq
-14m         Normal    ScalingReplicaSet   deployment/intentional-failure              Scaled down replica set intentional-failure-664b5c8876 from 1 to 0
-14m         Normal    Scheduled           pod/github-mcp-check                        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-14m         Normal    Started             pod/github-mcp-check                        Container started
-14m         Normal    Created             pod/github-mcp-check                        Container created
-14m         Normal    Pulled              pod/github-mcp-check                        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-14m         Normal    Pulled              pod/github-mcp-assessment                   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-14m         Normal    Started             pod/github-mcp-assessment                   Container started
-14m         Normal    Scheduled           pod/github-mcp-assessment                   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
-14m         Normal    Created             pod/github-mcp-assessment                   Container created
-4s          Normal    Created             pod/github-mcp-check                        Container created
-4s          Normal    Scheduled           pod/github-mcp-check                        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-4s          Normal    Started             pod/github-mcp-check                        Container started
-4s          Normal    Pulled              pod/github-mcp-check                        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+LAST SEEN   TYPE     REASON      OBJECT                 MESSAGE
+4s          Normal   Scheduled   pod/github-mcp-check   Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+4s          Normal   Pulled      pod/github-mcp-check   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+4s          Normal   Created     pod/github-mcp-check   Container created
+3s          Normal   Started     pod/github-mcp-check   Container started
 
 ## Pod descriptions and recent logs
 
@@ -174,27 +148,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-28T22:52:43.441Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:52:43.444Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:20.458Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-28T22:53:20.458Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:20.460Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:20.463Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-28T22:53:20.463Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:20.463Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:20.468Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-28T22:53:20.468Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:21.203Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:21.211Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-28T22:53:21.211Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:21.727Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:25.510Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-28T22:53:25.510Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:53:26.610Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:58:53.072Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-28T22:58:53.072Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:58:53.072Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-28T22:58:53.075Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-28T22:58:53.076Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-28T22:58:53.076Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-28T22:58:53.082Z level=INFO msg=&quot;server connecting&quot;
@@ -224,6 +177,27 @@ time=2026-12-28T23:13:15.511Z level=INFO msg=&quot;server session disconnected&q
 time=2026-12-28T23:13:15.519Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-28T23:13:15.520Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-28T23:13:15.523Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-28T23:14:06.543Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-28T23:14:06.543Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-28T23:14:06.543Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-28T23:14:06.548Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-28T23:14:06.548Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-28T23:14:06.548Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-28T23:14:06.551Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-28T23:14:06.551Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-28T23:14:07.036Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-28T23:14:09.759Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-28T23:14:09.759Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-28T23:14:10.847Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T08:42:03.652Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T08:42:03.652Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T08:42:03.654Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T08:42:03.658Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T08:42:03.658Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T08:42:03.658Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T08:42:03.669Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T08:42:03.669Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T08:42:03.675Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: github-runner-54bc7449d6-zbx8z
       Finished:     Sun, 27 Dec 2026 11:50:29 +0200
@@ -315,6 +289,12 @@ Current runner version: &#x27;2.339.1&#x27;
 2026-12-28 13:04:10Z: Listening for Jobs
 
 ### Pod: intentional-failure-7cf66796cc-d2lvc
+    Container ID:  containerd://9bfefddbe4f91243e1634ffa6664d457915f536d5e9abb978773ca56ae0a164e
+    Image:         busybox:1.36
+    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+    Port:          &lt;none&gt;
+    Host Port:     &lt;none&gt;
+    Command:
       sh
       -c
       while true; do sleep 3600; done
@@ -343,31 +323,22 @@ QoS Class:                   BestEffort
 Node-Selectors:              &lt;none&gt;
 Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
-Events:
-  Type    Reason     Age   From               Message
-  ----    ------     ----  ----               -------
-  Normal  Scheduled  20m   default-scheduler  Successfully assigned github-actions/intentional-failure-7cf66796cc-d2lvc to k3d-github-runner-server-0
-  Normal  Pulled     20m   kubelet            spec.containers{intentional-failure}: Container image &quot;busybox:1.36&quot; already present on machine and can be accessed by the pod
-  Normal  Created    20m   kubelet            spec.containers{intentional-failure}: Container created
-  Normal  Started    20m   kubelet            spec.containers{intentional-failure}: Container started
+Events:                      &lt;none&gt;
 
 --- recent logs ---
 
 ## Recommended CD fix
-The deployment failed due to an image pull error. Update the image in your manifest or chart to a valid image:
+The container is crashing on startup. Check application logs or adjust command/args.
 
 ```yaml
-image: busybox:1.36
 command: [&quot;sh&quot;, &quot;-c&quot;, &quot;while true; do sleep 3600; done&quot;]
 ```
-
-Keep `simulate_failure=false` by default unless testing the intentional failure path.
 
 
 ## Result
 The deployment or workflow result is not safe to approve without fixes.
 Successfully committed and pushed code fix via GitHub API.
-PR #53 created and successfully auto-merged.
+PR #54 created and successfully auto-merged.
 
 ## OpenRouter AI assessment
 ### Severity
@@ -377,52 +348,47 @@ INFO
 SAFE
 
 ### Root Cause Analysis
-- The only failure observed was in the `intentional-failure` deployment, which attempted to pull `busybox:nonexistent`. Kubernetes returned `ErrImagePull` and `ImagePullBackOff` because that image tag does not exist. The failed pod was deleted and its ReplicaSet was scaled down.
-- The currently running `intentional-failure` pod uses a working image and is `1/1 Ready`, so the deployment is healthy.
-- `github-runner` has 3 restarts from 37h ago; its current state is `Running`/`Ready` and logs show normal runner registration. There is no active `CrashLoopBackOff`, `OOMKilled`, or scheduling failure.
-- `github-mcp-server` is healthy with 0 restarts and normal session activity.
+All three deployment pods are in **Running** state with no error reasons (no `ImagePullBackOff`, `CrashLoopBackOff`, or `OOMKilled`). The Kubernetes events show only successful scheduling, pulling, creating, and starting of the `github-mcp-check` pod, and the long‑running pods (`github-mcp-server`, `github-runner`, `intentional-failure`) have stable container states and zero restart counts beyond the expected runner restarts. There is no evidence of scheduling failures, resource shortages, or configuration mis‑matches.
 
-### Step-by-Step Remediation
-1. Confirm current deployment health:
-   ```bash
-   kubectl get deploy -n github-actions
-   ```
-2. Ensure the `intentional-failure` deployment does not reference the invalid image tag. If it is meant to run, update the image:
-   ```yaml
-   apiVersion: apps/v1
-   kind: Deployment
-   metadata:
-     name: intentional-failure
-   spec:
-     replicas: 1
-     template:
-       spec:
-         containers:
-         - name: busybox
-           image: busybox:1.36
-   ```
-   If it is only a failure test, keep `replicas: 0` or delete the deployment.
-3. Monitor `github-runner` restarts. If restart count increases, inspect previous logs:
-   ```bash
-   kubectl logs deployment/github-runner -n github-actions --previous
-   ```
-   Verify the `github-runner-secret` token and that the pod has sufficient CPU/memory.
-4. Optionally add resource requests/limits to avoid `BestEffort` QoS and reduce eviction risk:
+### Step‑by‑Step Remediation
+No remediation is required. If you want to improve observability, consider the following optional steps:
+
+1. **Add resource requests/limits** to prevent future OOM conditions (example snippet):
    ```yaml
    resources:
      requests:
-       cpu: 100m
-       memory: 128Mi
+       memory: &quot;128Mi&quot;
+       cpu: &quot;100m&quot;
      limits:
-       cpu: 500m
-       memory: 512Mi
+       memory: &quot;256Mi&quot;
+       cpu: &quot;500m&quot;
    ```
+2. **Enable health checks** to detect application‑level failures early:
+   ```yaml
+   livenessProbe:
+     httpGet:
+       path: /health
+       port: 8082
+     initialDelaySeconds: 30
+     periodSeconds: 10
+   readinessProbe:
+     httpGet:
+       path: /ready
+       port: 8082
+     initialDelaySeconds: 5
+     periodSeconds: 5
+   ```
+3. **Monitor runner registration** logs for any `Runner connect error` spikes; the current logs show normal reconnection behavior.
 
 ### Pod Findings &amp; Event Summary
-- `github-mcp-server-6c9db455db-v68rh`: Running, 1/1 Ready, restarts 0, no events. Logs show normal session connect/disconnect activity.
-- `github-runner-54bc7449d6-zbx8z`: Running, 1/1 Ready, restarts 3 (37h ago), no events. Logs show runner registration; no current crash.
-- `intentional-failure-7cf66796cc-d2lvc`: Running, 1/1 Ready, restarts 0. Earlier ReplicaSet `intentional-failure-664b5c8876` pod `h74wq` had events: `Failed to pull image &quot;busybox:nonexistent&quot;`, `ErrImagePull`, `ImagePullBackOff`; pod was deleted and ReplicaSet scaled to 0. This is a past misconfiguration, not an active failure.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52406143463">View GitHub Actions run</a></p>
+- **github-mcp-server-6c9db455db-v68rh**: Running, 0 restarts, rapid connect/disconnect log messages but container stays up; no events.
+- **github-runner-54bc7449d6-zbx8z**: Running, 3 restarts (expected runner restarts), successfully registered and listening for jobs; no scheduling or image pull errors.
+- **intentional-failure-7cf66796cc-d2lvc**: Running, 0 restarts, busybox sleep loop; harmless placeholder pod.
+- **Cluster events**: Only successful `Scheduled`, `Pulled`, `Created`, `Started` events for the `github-mcp-check` pod; no `FailedScheduling` or `BackOff` events.
+- **All pods have `PodScheduled: True`** and tolerations for node not‑ready/unreachable, but no nodes are currently in a state that would trigger eviction.
+
+**Conclusion**: The deployment is healthy; no critical or warning‑level issues detected. Continuous monitoring is advised, but no immediate action is needed.</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52483886418">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
