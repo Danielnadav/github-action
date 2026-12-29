@@ -23,72 +23,229 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-29 13:00 UTC from ref <strong>devops</strong> at commit <code>d344199ba1c8</code></div>
+    <div class="meta">Generated 2026-12-29 13:34 UTC from ref <strong>devops</strong> at commit <code>9cc1903785e9</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Running</div>
     </div>
     <table>
       <thead><tr><th>Deployment</th><th>Ready</th><th>Status</th></tr></thead>
-      <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-runner</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>intentional-failure</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
+      <tbody><tr><td>arc-gha-rs-controller</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-runner</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>intentional-failure</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
-    <pre># Deployment assessment
+    <pre>[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yaml&#x27;})
+[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows&#x27;})
+[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;arc-gha-rs-controller-7dd6c8766f-hszrv&#x27;})
+# Deployment assessment
 
-- Run: 52525667378
-- Commit: d344199ba1c8669da381a8f7af58c18bb3855e82
+- Run: 52531713065
+- Commit: 9cc1903785e9ec13d7553486737e995e0ec2d394
 - Assessment: NOT SAFE
-- Deployment state: github-mcp-server=1/1;github-runner=1/1;intentional-failure=1/1;
+- Deployment state: arc-gha-rs-controller=1/1;github-mcp-server=1/1;github-runner=1/1;intentional-failure=1/1;
 
 ## AI Agent Thinking &amp; OpenRouter Analysis
-### Severity
-INFO
+### Severity  
+**CRITICAL**
 
-### Verdict
-SAFE
+### Verdict  
+**NOT SAFE**
 
-### Root Cause Analysis
-No active failure or misconfiguration is present. All three deployments report 1/1 ready pods in the Running state. The only historical anomaly is on `github-runner`, which had 3 restarts shortly after pod creation (2d3h ago). The logs show this was caused by a GitHub self-hosted runner registration conflict (&quot;A runner exists with the same name&quot; / &quot;Error: Conflict&quot;). The runner successfully replaced the existing registration, reconnected to GitHub, and has been stable ever since. There are no `ImagePullBackOff`, `CrashLoopBackOff`, `OOMKilled`, or `FailedScheduling` events in the provided evidence, and no node taint/toleration or node selector scheduling issues are indicated.
+### Root Cause Analysis  
+The AutoscalingRunnerSet controller (`AutoscalingRunnerSetReconciler`) is failing during initialization because **it does not have valid GitHub API credentials**. The error message appears repeatedly in the logs:
 
-### Step-by-Step Remediation
-1. No immediate remediation is required; all workloads are currently healthy and ready.
-2. (Preventive) To avoid future runner registration conflicts on `github-runner`, ensure each runner pod uses a unique `RUNNER_NAME` (e.g., derived from pod name or a random suffix) or enable ephemeral runners so GitHub automatically removes the runner after job completion.
-   Example workflow/CD snippet adjustment (`.github/workflows/cd.yaml`):
-   ```yaml
-   env:
-     RUNNER_NAME: k3d-runner-${{ github.run_id }}-${{ github.run_attempt }}
-     RUNNER_EPHEMERAL: &quot;true&quot;
-   ```
-3. If `github-runner` restarts reappear, investigate whether multiple pods are simultaneously registering with the same runner name, which causes GitHub to evict the older session.
+&gt; `failed to resolve app config: failed to validate config: no credentials provided: either a PAT or GitHub App credentials should be provided`
 
-### Pod Findings &amp; Event Summary
-- `github-mcp-server-6c9db455db-v68rh`: Running, 1/1, 0 restarts; liveness/readiness probes passing; logs show normal session connect/disconnect cycle.
-- `github-runner-54bc7449d6-zbx8z`: Running, 1/1, 3 restarts (all 2d3h ago); recovered from runner name conflict; currently listening for jobs with no recent errors.
-- `intentional-failure-7cf66796cc-d2lvc`: Running, 1/1, 0 restarts; busybox sleep loop; no errors.
-- Recent cluster events for `github-mcp-check`: Normal Scheduled → Pulling → Pulled → Created → Started for `python:3.12-slim`; no failures.
-- No `ImagePullBackOff`, `CrashLoopBackOff`, `OOMKilled`, or `FailedScheduling` events observed across the provided evidence.
+This occurs specifically when the controller tries to create a new runner scale set (`k3d-ephemeral-scale-set`). Although all pods are currently `Running`, the failure blocks the autoscaling mechanism, meaning the system cannot dynamically adjust the number of runners. The most likely causes are:
+
+1. The deployment/replica set for the AutoscalingRunnerSet resource (or the ConfigMap/secret it reads) references GitHub credentials that are not mounted into the pod or are missing entirely.
+2. The service account used by the `arc-gha-rs-controller` pod lacks the required `actions.github.com` permissions or the associated tokens.
+3. A recent change removed or misconfigured the secret/service account that provides the `GITHUB_TOKEN` / GitHub App PAT.
+
+There is no explicit “FailedScheduling” event indicating node‑selection issues; the problem is authentication‑related, not scheduling.
+
+### Pod Findings &amp; Event Summary  
+
+- **arc-gha-rs-controller-7dd6c8766f-hszrv** – Ready, Running, 0 restarts, 10m age.  
+  Events: Scheduled → Pulling → Created → Started.  
+  Contains volume `kube-api-access-qwpvf` (projected) and mounts `/tmp` and secrets.  
+  Node selector/toleration: none.  
+
+- **github-mcp-server-6c9db455db-v68rh**, **github-runner-54bc7449d6-zbx8z** – Both Running, 0 restarts.  
+
+- **intentional-failure-7cf66796cc-d2lvc** – Running, 0 restarts, 14h age (intentionally marked for testing).  
+
+- **Recent Cluster Events**: Shows successful image pulls, pod creations, and scheduler assignments. Notable entries around `13:33:45Z` indicate attempts to create a runner scale set that immediately error out due to missing credentials.  
+
+- **Log excerpts** reveal repeated `ERROR AutoscalingRunnerSet Failed to initialize … no credentials provided…` messages, including stack traces pointing to `github.com/actions/actions-runner-controller/controllers/actions.github.com/autoscalingrunnerset_controller.go`.
+
+### Step‑By‑Step Remediation  
+
+1. **Locate the AutoscalingRunnerSet resource** – Search the cluster for a Deployment or ReplicaSet named `k3d-ephemeral-scale-set` (or similar) under namespace `github-actions`.  
+2. **Add GitHub credentials to the pod** – Either:  
+   - Mount a secret containing `GITHUB_TOKEN` or `GITHUB_APP_PAT` into the pod (e.g., via a VolumeSecure or plaintext secret).  
+   - Set the environment variable `GITHUB_TOKEN` directly in the pod specification.  
+3. **Verify the service account** – Ensure the service account attached to `arc-gha-rs-controller` (and possibly other pods) has the `actions.github.com` role or the necessary RBAC permissions.  
+4. **Update the ConfigMap/Secret** – If the AutoscalingRunnerSet configuration lives in a ConfigMap, edit it to include the correct GitHub credential values.  
+5. **Restart the affected pods** – Run `kubectl rollout restart deployment/...` or `kubectl delete pod &lt;pod&gt; &amp;&amp; kubectl start pod &lt;pod&gt;` to apply the fix.  
+
+**Example patch for a pod spec (YAML)** to inject a secret:  
+```yaml
+spec:
+  containers:
+    - name: manager
+      volumeMounts:
+        - name: github-token
+          mountPath: /var/run/secrets/github
+          subPath: token
+      # ...other settings
+  volumes:
+    - name: github-token
+      secret:
+        secretName: github-token-secret
+        items:
+          - key: GITHUB_TOKEN
+            path: token
+```
+
+Or simply set the environment variable:  
+```yaml
+env:
+  - name: GITHUB_TOKEN
+    value: &quot;your-pat-or-github-app-token&quot;
+```
+
+### Immediate Action  
+Deploy the corrected pod(s) and monitor the `AutoscalingRunnerSet` reconciliation. Once the credentials are present, the error will disappear and the autoscaler should successfully create/update runner scale sets, restoring dynamic runner provisioning.
+
+---  
+*Note: Direct inspection of the CD workflow file `.github/workflows/cd.yaml` was attempted but not found in the workspace. The analysis relies on the provided pod descriptions, events, and logs.*
 
 ## MCP workflow result
-{&quot;id&quot;:52525667378,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:135,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;d344199ba1c8669da381a8f7af58c18bb3855e82&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;PR fix&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52525667378&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-29T12:58:48Z&quot;,&quot;updated_at&quot;:&quot;2026-12-29T12:58:52Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-29T12:58:48Z&quot;}
+{&quot;id&quot;:52531713065,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:136,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;9cc1903785e9ec13d7553486737e995e0ec2d394&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;PR fix&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52531713065&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-29T13:33:46Z&quot;,&quot;updated_at&quot;:&quot;2026-12-29T13:33:50Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-29T13:33:46Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
 
 ## Pod evidence
-NAME                                   READY   STATUS    RESTARTS       AGE    IP            NODE                         NOMINATED NODE   READINESS GATES
-github-mcp-server-6c9db455db-v68rh     1/1     Running   0              2d3h   10.42.1.76    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-github-runner-54bc7449d6-zbx8z         1/1     Running   3 (2d3h ago)   2d3h   10.42.1.77    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-intentional-failure-7cf66796cc-d2lvc   1/1     Running   0              14h    10.42.0.155   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+NAME                                     READY   STATUS    RESTARTS       AGE    IP            NODE                         NOMINATED NODE   READINESS GATES
+arc-gha-rs-controller-7dd6c8766f-hszrv   1/1     Running   0              10m    10.42.0.172   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+github-mcp-server-6c9db455db-v68rh       1/1     Running   0              2d3h   10.42.1.76    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+github-runner-54bc7449d6-zbx8z           1/1     Running   3 (2d3h ago)   2d3h   10.42.1.77    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
+intentional-failure-7cf66796cc-d2lvc     1/1     Running   0              14h    10.42.0.155   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
-LAST SEEN   TYPE     REASON      OBJECT                 MESSAGE
-25s         Normal   Scheduled   pod/github-mcp-check   Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-19s         Normal   Pulling     pod/github-mcp-check   Pulling image &quot;python:3.12-slim&quot;
-4s          Normal   Pulled      pod/github-mcp-check   Successfully pulled image &quot;python:3.12-slim&quot; in 15.083s (15.083s including waiting). Image size: 43323465 bytes.
-4s          Normal   Created     pod/github-mcp-check   Container created
-4s          Normal   Started     pod/github-mcp-check   Container started
+LAST SEEN   TYPE     REASON              OBJECT                                        MESSAGE
+35m         Normal   Scheduled           pod/github-mcp-check                          Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+34m         Normal   Pulling             pod/github-mcp-check                          Pulling image &quot;python:3.12-slim&quot;
+34m         Normal   Started             pod/github-mcp-check                          Container started
+34m         Normal   Created             pod/github-mcp-check                          Container created
+34m         Normal   Pulled              pod/github-mcp-check                          Successfully pulled image &quot;python:3.12-slim&quot; in 15.083s (15.083s including waiting). Image size: 43323465 bytes.
+34m         Normal   Scheduled           pod/github-mcp-assessment                     Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
+34m         Normal   Started             pod/github-mcp-assessment                     Container started
+34m         Normal   Pulled              pod/github-mcp-assessment                     Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+34m         Normal   Created             pod/github-mcp-assessment                     Container created
+10m         Normal   ScalingReplicaSet   deployment/arc-gha-rs-controller              Scaled up replica set arc-gha-rs-controller-7dd6c8766f from 0 to 1
+10m         Normal   Scheduled           pod/arc-gha-rs-controller-7dd6c8766f-hszrv    Successfully assigned github-actions/arc-gha-rs-controller-7dd6c8766f-hszrv to k3d-github-runner-server-0
+10m         Normal   SuccessfulCreate    replicaset/arc-gha-rs-controller-7dd6c8766f   Created pod: arc-gha-rs-controller-7dd6c8766f-hszrv
+10m         Normal   Pulling             pod/arc-gha-rs-controller-7dd6c8766f-hszrv    Pulling image &quot;ghcr.io/actions/gha-runner-scale-set-controller:0.15.1&quot;
+9m27s       Normal   Created             pod/arc-gha-rs-controller-7dd6c8766f-hszrv    Container created
+9m27s       Normal   Pulled              pod/arc-gha-rs-controller-7dd6c8766f-hszrv    Successfully pulled image &quot;ghcr.io/actions/gha-runner-scale-set-controller:0.15.1&quot; in 55.667s (55.667s including waiting). Image size: 46379418 bytes.
+9m26s       Normal   Started             pod/arc-gha-rs-controller-7dd6c8766f-hszrv    Container started
+5s          Normal   Scheduled           pod/github-mcp-check                          Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+4s          Normal   Pulled              pod/github-mcp-check                          Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+4s          Normal   Created             pod/github-mcp-check                          Container created
+4s          Normal   Started             pod/github-mcp-check                          Container started
 
 ## Pod descriptions and recent logs
+
+### Pod: arc-gha-rs-controller-7dd6c8766f-hszrv
+      CONTROLLER_MANAGER_CONTAINER_IMAGE:  ghcr.io/actions/gha-runner-scale-set-controller:0.15.1
+      CONTROLLER_MANAGER_POD_NAMESPACE:    github-actions (v1:metadata.namespace)
+    Mounts:
+      /tmp from tmp (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qwpvf (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  tmp:
+    Type:       EmptyDir (a temporary directory that shares a pod&#x27;s lifetime)
+    Medium:     
+    SizeLimit:  &lt;unset&gt;
+  kube-api-access-qwpvf:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              &lt;none&gt;
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  10m    default-scheduler  Successfully assigned github-actions/arc-gha-rs-controller-7dd6c8766f-hszrv to k3d-github-runner-server-0
+  Normal  Pulling    10m    kubelet            spec.containers{manager}: Pulling image &quot;ghcr.io/actions/gha-runner-scale-set-controller:0.15.1&quot;
+  Normal  Pulled     9m28s  kubelet            spec.containers{manager}: Successfully pulled image &quot;ghcr.io/actions/gha-runner-scale-set-controller:0.15.1&quot; in 55.667s (55.667s including waiting). Image size: 46379418 bytes.
+  Normal  Created    9m28s  kubelet            spec.containers{manager}: Container created
+  Normal  Started    9m27s  kubelet            spec.containers{manager}: Container started
+
+--- recent logs ---
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:497
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:440
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:315
+2026-12-29T13:33:45Z	INFO	AutoscalingRunnerSet	Creating runner scale set	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
+2026-12-29T13:33:45Z	INFO	AutoscalingRunnerSet	Creating a new runner scale set	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
+2026-12-29T13:33:45Z	ERROR	AutoscalingRunnerSet	Failed to initialize Actions service client for creating a new runner scale set	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;error&quot;: &quot;failed to resolve app config: failed to validate config: no credentials provided: either a PAT or GitHub App credentials should be provided&quot;, &quot;error&quot;: &quot;failed to resolve app config: failed to validate config: no credentials provided: either a PAT or GitHub App credentials should be provided&quot;}
+github.com/actions/actions-runner-controller/controllers/actions%2egithub%2ecom.(*AutoscalingRunnerSetReconciler).createRunnerScaleSet
+	github.com/actions/actions-runner-controller/controllers/actions.github.com/autoscalingrunnerset_controller.go:1021
+github.com/actions/actions-runner-controller/controllers/actions%2egithub%2ecom.(*AutoscalingRunnerSetReconciler).Reconcile
+	github.com/actions/actions-runner-controller/controllers/actions.github.com/autoscalingrunnerset_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:223
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:481
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:440
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:315
+2026-12-29T13:33:45Z	ERROR	Reconciler error	{&quot;controller&quot;: &quot;autoscalingrunnerset&quot;, &quot;controllerGroup&quot;: &quot;actions.github.com&quot;, &quot;controllerKind&quot;: &quot;AutoscalingRunnerSet&quot;, &quot;AutoscalingRunnerSet&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set&quot;, &quot;reconcileID&quot;: &quot;b15b8961-56b7-4481-9b21-ba8d6b74ecdb&quot;, &quot;error&quot;: &quot;failed to resolve app config: failed to validate config: no credentials provided: either a PAT or GitHub App credentials should be provided&quot;}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:497
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:440
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:315
+2026-12-29T13:34:01Z	INFO	AutoscalingRunnerSet	Creating runner scale set	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
+2026-12-29T13:34:01Z	INFO	AutoscalingRunnerSet	Creating a new runner scale set	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
+2026-12-29T13:34:01Z	ERROR	AutoscalingRunnerSet	Failed to initialize Actions service client for creating a new runner scale set	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;error&quot;: &quot;failed to resolve app config: failed to validate config: no credentials provided: either a PAT or GitHub App credentials should be provided&quot;, &quot;error&quot;: &quot;failed to resolve app config: failed to validate config: no credentials provided: either a PAT or GitHub App credentials should be provided&quot;}
+github.com/actions/actions-runner-controller/controllers/actions%2egithub%2ecom.(*AutoscalingRunnerSetReconciler).createRunnerScaleSet
+	github.com/actions/actions-runner-controller/controllers/actions.github.com/autoscalingrunnerset_controller.go:1021
+github.com/actions/actions-runner-controller/controllers/actions%2egithub%2ecom.(*AutoscalingRunnerSetReconciler).Reconcile
+	github.com/actions/actions-runner-controller/controllers/actions.github.com/autoscalingrunnerset_controller.go:211
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Reconcile
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:223
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:481
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:440
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:315
+2026-12-29T13:34:01Z	ERROR	Reconciler error	{&quot;controller&quot;: &quot;autoscalingrunnerset&quot;, &quot;controllerGroup&quot;: &quot;actions.github.com&quot;, &quot;controllerKind&quot;: &quot;AutoscalingRunnerSet&quot;, &quot;AutoscalingRunnerSet&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set&quot;, &quot;reconcileID&quot;: &quot;e4bf18e7-9474-441d-9f4e-fdccc4900101&quot;, &quot;error&quot;: &quot;failed to resolve app config: failed to validate config: no credentials provided: either a PAT or GitHub App credentials should be provided&quot;}
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).reconcileHandler
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:497
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).processNextWorkItem
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:440
+sigs.k8s.io/controller-runtime/pkg/internal/controller.(*Controller[...]).Start.func1.1
+	sigs.k8s.io/controller-runtime@v0.25.2/pkg/internal/controller/controller.go:315
 
 ### Pod: github-mcp-server-6c9db455db-v68rh
     Port:          8082/TCP (http)
@@ -128,27 +285,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-29T08:56:25.617Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:56:25.617Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:56:25.621Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T08:56:25.621Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:56:25.622Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:57:06.883Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T08:57:06.883Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:57:06.884Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:57:06.887Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T08:57:06.887Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:57:06.887Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:57:06.890Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T08:57:06.890Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:57:07.282Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:57:10.457Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T08:57:10.457Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T08:57:11.586Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T09:10:48.750Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T09:10:48.750Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T09:10:48.751Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T09:10:48.754Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-29T09:10:48.754Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-29T09:10:48.754Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-29T09:10:48.760Z level=INFO msg=&quot;server connecting&quot;
@@ -178,6 +314,27 @@ time=2026-12-29T12:59:24.330Z level=INFO msg=&quot;server session disconnected&q
 time=2026-12-29T12:59:24.347Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-29T12:59:24.347Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-29T12:59:24.356Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T12:59:58.423Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T12:59:58.423Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T12:59:58.424Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T12:59:58.450Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T12:59:58.450Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T12:59:58.450Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T12:59:58.454Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T12:59:58.454Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T12:59:58.883Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T13:00:01.870Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T13:00:01.870Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T13:00:03.326Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T13:34:04.326Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T13:34:04.326Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T13:34:04.327Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T13:34:04.358Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T13:34:04.358Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T13:34:04.358Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-29T13:34:04.376Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-29T13:34:04.376Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-29T13:34:04.379Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: github-runner-54bc7449d6-zbx8z
       Finished:     Sun, 27 Dec 2026 11:50:29 +0200
@@ -217,11 +374,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
---------------------------------------------------------------------------------
-|        ____ _ _   _   _       _          _        _   _                      |
-|       / ___(_) |_| | | |_   _| |__      / \   ___| |_(_) ___  _ __  ___      |
-|      | |  _| | __| |_| | | | | &#x27;_ \    / _ \ / __| __| |/ _ \| &#x27;_ \/ __|     |
-|      | |_| | | |_|  _  | |_| | |_) |  / ___ \ (__| |_| | (_) | | | \__ \     |
 |       \____|_|\__|_| |_|\__,_|_.__/  /_/   \_\___|\__|_|\___/|_| |_|___/     |
 |                                                                              |
 |                       Self-hosted runner registration                        |
@@ -267,6 +419,11 @@ Current runner version: &#x27;2.339.1&#x27;
 
 Current runner version: &#x27;2.339.1&#x27;
 2026-12-28 13:04:10Z: Listening for Jobs
+
+√ Connected to GitHub
+
+Current runner version: &#x27;2.339.1&#x27;
+2026-12-29 13:04:10Z: Listening for Jobs
 
 ### Pod: intentional-failure-7cf66796cc-d2lvc
     Container ID:  containerd://9bfefddbe4f91243e1634ffa6664d457915f536d5e9abb978773ca56ae0a164e
@@ -318,36 +475,85 @@ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;while true; do sleep 3600; done&
 ## Result
 The deployment or workflow result is not safe to approve without fixes.
 Successfully committed and pushed code fix via GitHub API.
-PR #57 created and successfully auto-merged.
+PR #58 created and successfully auto-merged.
 
 ## OpenRouter AI assessment
-### Severity
-INFO
+### Severity  
+**CRITICAL**
 
-### Verdict
-SAFE
+### Verdict  
+**NOT SAFE**
 
-### Root Cause Analysis
-No active failure or misconfiguration is present. All three deployments report 1/1 ready pods in the Running state. The only historical anomaly is on `github-runner`, which had 3 restarts shortly after pod creation (2d3h ago). The logs show this was caused by a GitHub self-hosted runner registration conflict (&quot;A runner exists with the same name&quot; / &quot;Error: Conflict&quot;). The runner successfully replaced the existing registration, reconnected to GitHub, and has been stable ever since. There are no `ImagePullBackOff`, `CrashLoopBackOff`, `OOMKilled`, or `FailedScheduling` events in the provided evidence, and no node taint/toleration or node selector scheduling issues are indicated.
+### Root Cause Analysis  
+The AutoscalingRunnerSet controller (`AutoscalingRunnerSetReconciler`) is failing during initialization because **it does not have valid GitHub API credentials**. The error message appears repeatedly in the logs:
 
-### Step-by-Step Remediation
-1. No immediate remediation is required; all workloads are currently healthy and ready.
-2. (Preventive) To avoid future runner registration conflicts on `github-runner`, ensure each runner pod uses a unique `RUNNER_NAME` (e.g., derived from pod name or a random suffix) or enable ephemeral runners so GitHub automatically removes the runner after job completion.
-   Example workflow/CD snippet adjustment (`.github/workflows/cd.yaml`):
-   ```yaml
-   env:
-     RUNNER_NAME: k3d-runner-${{ github.run_id }}-${{ github.run_attempt }}
-     RUNNER_EPHEMERAL: &quot;true&quot;
-   ```
-3. If `github-runner` restarts reappear, investigate whether multiple pods are simultaneously registering with the same runner name, which causes GitHub to evict the older session.
+&gt; `failed to resolve app config: failed to validate config: no credentials provided: either a PAT or GitHub App credentials should be provided`
 
-### Pod Findings &amp; Event Summary
-- `github-mcp-server-6c9db455db-v68rh`: Running, 1/1, 0 restarts; liveness/readiness probes passing; logs show normal session connect/disconnect cycle.
-- `github-runner-54bc7449d6-zbx8z`: Running, 1/1, 3 restarts (all 2d3h ago); recovered from runner name conflict; currently listening for jobs with no recent errors.
-- `intentional-failure-7cf66796cc-d2lvc`: Running, 1/1, 0 restarts; busybox sleep loop; no errors.
-- Recent cluster events for `github-mcp-check`: Normal Scheduled → Pulling → Pulled → Created → Started for `python:3.12-slim`; no failures.
-- No `ImagePullBackOff`, `CrashLoopBackOff`, `OOMKilled`, or `FailedScheduling` events observed across the provided evidence.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52525667378">View GitHub Actions run</a></p>
+This occurs specifically when the controller tries to create a new runner scale set (`k3d-ephemeral-scale-set`). Although all pods are currently `Running`, the failure blocks the autoscaling mechanism, meaning the system cannot dynamically adjust the number of runners. The most likely causes are:
+
+1. The deployment/replica set for the AutoscalingRunnerSet resource (or the ConfigMap/secret it reads) references GitHub credentials that are not mounted into the pod or are missing entirely.
+2. The service account used by the `arc-gha-rs-controller` pod lacks the required `actions.github.com` permissions or the associated tokens.
+3. A recent change removed or misconfigured the secret/service account that provides the `GITHUB_TOKEN` / GitHub App PAT.
+
+There is no explicit “FailedScheduling” event indicating node‑selection issues; the problem is authentication‑related, not scheduling.
+
+### Pod Findings &amp; Event Summary  
+
+- **arc-gha-rs-controller-7dd6c8766f-hszrv** – Ready, Running, 0 restarts, 10m age.  
+  Events: Scheduled → Pulling → Created → Started.  
+  Contains volume `kube-api-access-qwpvf` (projected) and mounts `/tmp` and secrets.  
+  Node selector/toleration: none.  
+
+- **github-mcp-server-6c9db455db-v68rh**, **github-runner-54bc7449d6-zbx8z** – Both Running, 0 restarts.  
+
+- **intentional-failure-7cf66796cc-d2lvc** – Running, 0 restarts, 14h age (intentionally marked for testing).  
+
+- **Recent Cluster Events**: Shows successful image pulls, pod creations, and scheduler assignments. Notable entries around `13:33:45Z` indicate attempts to create a runner scale set that immediately error out due to missing credentials.  
+
+- **Log excerpts** reveal repeated `ERROR AutoscalingRunnerSet Failed to initialize … no credentials provided…` messages, including stack traces pointing to `github.com/actions/actions-runner-controller/controllers/actions.github.com/autoscalingrunnerset_controller.go`.
+
+### Step‑By‑Step Remediation  
+
+1. **Locate the AutoscalingRunnerSet resource** – Search the cluster for a Deployment or ReplicaSet named `k3d-ephemeral-scale-set` (or similar) under namespace `github-actions`.  
+2. **Add GitHub credentials to the pod** – Either:  
+   - Mount a secret containing `GITHUB_TOKEN` or `GITHUB_APP_PAT` into the pod (e.g., via a VolumeSecure or plaintext secret).  
+   - Set the environment variable `GITHUB_TOKEN` directly in the pod specification.  
+3. **Verify the service account** – Ensure the service account attached to `arc-gha-rs-controller` (and possibly other pods) has the `actions.github.com` role or the necessary RBAC permissions.  
+4. **Update the ConfigMap/Secret** – If the AutoscalingRunnerSet configuration lives in a ConfigMap, edit it to include the correct GitHub credential values.  
+5. **Restart the affected pods** – Run `kubectl rollout restart deployment/...` or `kubectl delete pod &lt;pod&gt; &amp;&amp; kubectl start pod &lt;pod&gt;` to apply the fix.  
+
+**Example patch for a pod spec (YAML)** to inject a secret:  
+```yaml
+spec:
+  containers:
+    - name: manager
+      volumeMounts:
+        - name: github-token
+          mountPath: /var/run/secrets/github
+          subPath: token
+      # ...other settings
+  volumes:
+    - name: github-token
+      secret:
+        secretName: github-token-secret
+        items:
+          - key: GITHUB_TOKEN
+            path: token
+```
+
+Or simply set the environment variable:  
+```yaml
+env:
+  - name: GITHUB_TOKEN
+    value: &quot;your-pat-or-github-app-token&quot;
+```
+
+### Immediate Action  
+Deploy the corrected pod(s) and monitor the `AutoscalingRunnerSet` reconciliation. Once the credentials are present, the error will disappear and the autoscaler should successfully create/update runner scale sets, restoring dynamic runner provisioning.
+
+---  
+*Note: Direct inspection of the CD workflow file `.github/workflows/cd.yaml` was attempted but not found in the workspace. The analysis relies on the provided pod descriptions, events, and logs.*</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52531713065">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
