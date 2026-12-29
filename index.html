@@ -23,27 +23,22 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-29 15:27 UTC from ref <strong>devops</strong> at commit <code>2262a3f8c802</code></div>
+    <div class="meta">Generated 2026-12-29 16:57 UTC from ref <strong>devops</strong> at commit <code>a572e2e15756</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
-      <div class="card"><strong>GitHub Runner</strong><br>Running</div>
+      <div class="card"><strong>GitHub Runner</strong><br>Not Ready</div>
     </div>
     <table>
       <thead><tr><th>Deployment</th><th>Ready</th><th>Status</th></tr></thead>
-      <tbody><tr><td>arc-gha-rs-controller</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>github-runner</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>intentional-failure</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
+      <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
-    <pre>[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yaml&#x27;})
-[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;github-runner-54bc7449d6-zbx8z&#x27;})
-[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;k3d-ephemeral-scale-set-7cf98df4-listener&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;cd.yaml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yaml&#x27;})
-# Deployment assessment
+    <pre># Deployment assessment
 
-- Run: 52552059146
-- Commit: 2262a3f8c8026bf72334fb0290d9bacf51f71935
+- Run: 52569096322
+- Commit: a572e2e15756664afd937f45b6d7ef30f1889c29
 - Assessment: NOT SAFE
-- Deployment state: arc-gha-rs-controller=1/1;github-mcp-server=1/1;github-runner=1/1;intentional-failure=1/1;
+- Deployment state: github-mcp-server=1/1;
 
 ## AI Agent Thinking &amp; OpenRouter Analysis
 ### Severity
@@ -53,162 +48,44 @@ INFO
 SAFE
 
 ### Root Cause Analysis
-The Kubernetes cluster is operating normally. All primary deployments (arc-gha-rs-controller, github-mcp-server, github-runner) are at 1/1 ready state. The only non-Running pod is `k3d-ephemeral-scale-set-7cf98df4-listener`, which is in a transient `ContainerCreating` state — this is expected behavior during autoscaling cycle transitions (the old listener was killed 6 seconds prior, and a new one was immediately scheduled, pulled, created, and started, as confirmed by the recent event stream). The `github-runner` pod showing 3 restarts &quot;2d5h ago&quot; has been stable (1/1 Ready) for the full 2d5h since those initial restarts, indicating a successful startup sequence. The deployment named `intentional-failure` is also 1/1 Running, confirming it is not actually failing. There are **no** ImagePullBackOff, CrashLoopBackOff, OOMKilled, or FailedScheduling events in the evidence.
+The pod **github-mcp-server-6c9db455db-8xbbl** is in a healthy **Running** state with **0 restarts**. All Kubernetes events indicate successful scheduling, image pull, container creation, and startup. The application logs show the server started correctly on port 8082. No container crashes, image pull errors, or OOM kills are present, so there is no failure to remediate.
 
 ### Step-by-Step Remediation
-No remediation is required. The cluster is healthy. If desired, you can:
-1. Monitor the `k3d-ephemeral-scale-set-7cf98df4-listener` pod to confirm it reaches `1/1 Running` (expected within seconds based on recent event timing).
-2. If the listener pod fails to progress, run `kubectl -n github-actions describe pod k3d-ephemeral-scale-set-7cf98df4-listener` to inspect its events and status.
+1. **No action required** – the deployment is operating as expected.  
+2. If you suspect future issues, monitor the pod and logs regularly (`kubectl get pods`, `kubectl logs &lt;pod&gt;`).  
+3. Ensure the secret `github-mcp-token` exists and contains the `token` key if the `GITHUB_PERSONAL_ACCESS_TOKEN` environment variable is expected to be provided.
 
 ### Pod Findings &amp; Event Summary
-- **arc-gha-rs-controller-6cfbc685c5-k4ttl**: 1/1 Running, 0 restarts, age 104m. Events: `&lt;none&gt;`. Controller logs show normal cleanup of previous listener resources (deleting pods, secrets, role bindings, service accounts, removing finalizers) as part of autoscaling.
-- **github-mcp-server-6c9db455db-v68rh**: 1/1 Running, 0 restarts, age 2d5h. No issues.
-- **github-runner-54bc7449d6-zbx8z**: 1/1 Running, 3 restarts total occurring at pod creation &quot;2d5h ago&quot;, stable since. No current restart activity.
-- **intentional-failure-7cf66796cc-d2lvc**: 1/1 Running, 0 restarts, age 16h. Despite its name, the deployment is healthy.
-- **k3d-ephemeral-scale-set-7cf98df4-listener**: Transient 0/1 → 1/1 transition. Events show: old listener killed 6s ago → new listener scheduled 5s ago → image pulled, created, started immediately after. No errors.
-- **Recent cluster events**: All `Normal` type; successful image pulls for `ghcr.io/actions/actions-runner:latest` and `ghcr.io/actions/gha-runner-scale-set-controller:0.15.1`; successful scheduling to `k3d-github-runner-server-0`; no warning or failure events.
+- Pod `github-mcp-server-6c9db455db-8xbbl` is **Running**, **Ready 1/1**, **Restart Count 0**.  
+- Recent events: `Scheduled`, `Pulling`, `Pulled`, `Created`, `Started` – all marked **Normal**.  
+- Logs show successful server startup (`HTTP server listening` on `:8082`) and no error messages.  
+- No container state issues (e.g., CrashLoopBackOff, ImagePullBackOff, OOMKilled).  
+- Tolerations for `node.kubernetes.io/not-ready` and `node.kubernetes.io/unreachable` are present, allowing scheduling on the current node.
 
 ## MCP workflow result
-{&quot;id&quot;:52552059146,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:148,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;2262a3f8c8026bf72334fb0290d9bacf51f71935&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;PR fix&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52552059146&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-29T15:25:33Z&quot;,&quot;updated_at&quot;:&quot;2026-12-29T15:25:38Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-29T15:25:33Z&quot;}
+{&quot;id&quot;:52569096322,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:149,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;a572e2e15756664afd937f45b6d7ef30f1889c29&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Autonomous AI Agent: Auto-merge fix for run 52552059146\n\nAutonomous AI Fix: Resolve deployment failure in run 52552059146&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52569096322&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-29T16:56:31Z&quot;,&quot;updated_at&quot;:&quot;2026-12-29T16:56:37Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-29T16:56:31Z&quot;}
 
 ## Failed job logs
-No failed logs reported.
+{&quot;failed_jobs&quot;:0,&quot;message&quot;:&quot;No failed jobs found in this workflow run&quot;,&quot;run_id&quot;:52569096322,&quot;total_jobs&quot;:1}
 
 ## Pod evidence
-NAME                                        READY   STATUS              RESTARTS       AGE    IP            NODE                         NOMINATED NODE   READINESS GATES
-arc-gha-rs-controller-6cfbc685c5-k4ttl      1/1     Running             0              104m   10.42.0.178   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-github-mcp-server-6c9db455db-v68rh          1/1     Running             0              2d5h   10.42.1.76    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-github-runner-54bc7449d6-zbx8z              1/1     Running             3 (2d5h ago)   2d5h   10.42.1.77    k3d-github-runner-agent-0    &lt;none&gt;           &lt;none&gt;
-intentional-failure-7cf66796cc-d2lvc        1/1     Running             0              16h    10.42.0.155   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
-k3d-ephemeral-scale-set-7cf98df4-listener   0/1     ContainerCreating   0              1s     &lt;none&gt;        k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
+NAME                                 READY   STATUS    RESTARTS   AGE   IP            NODE                         NOMINATED NODE   READINESS GATES
+github-mcp-server-6c9db455db-8xbbl   1/1     Running   0          37s   10.42.0.132   k3d-github-runner-server-0   &lt;none&gt;           &lt;none&gt;
 
 ## Recent Cluster Events
-3m45s       Normal   Created     pod/k3d-ephemeral-scale-set-runner-qs64d        Container created
-3m43s       Normal   Pulling     pod/k3d-ephemeral-scale-set-runner-87zw5        Pulling image &quot;ghcr.io/actions/actions-runner:latest&quot;
-3m43s       Normal   Scheduled   pod/k3d-ephemeral-scale-set-runner-87zw5        Successfully assigned github-actions/k3d-ephemeral-scale-set-runner-87zw5 to k3d-github-runner-server-0
-3m42s       Normal   Pulled      pod/k3d-ephemeral-scale-set-runner-87zw5        Successfully pulled image &quot;ghcr.io/actions/actions-runner:latest&quot; in 691ms (691ms including waiting). Image size: 451400104 bytes.
-3m42s       Normal   Started     pod/k3d-ephemeral-scale-set-runner-87zw5        Container started
-3m42s       Normal   Created     pod/k3d-ephemeral-scale-set-runner-87zw5        Container created
-3m40s       Normal   Scheduled   pod/k3d-ephemeral-scale-set-runner-rl9fj        Successfully assigned github-actions/k3d-ephemeral-scale-set-runner-rl9fj to k3d-github-runner-server-0
-3m40s       Normal   Pulling     pod/k3d-ephemeral-scale-set-runner-rl9fj        Pulling image &quot;ghcr.io/actions/actions-runner:latest&quot;
-3m39s       Normal   Started     pod/k3d-ephemeral-scale-set-runner-rl9fj        Container started
-3m39s       Normal   Created     pod/k3d-ephemeral-scale-set-runner-rl9fj        Container created
-3m39s       Normal   Pulled      pod/k3d-ephemeral-scale-set-runner-rl9fj        Successfully pulled image &quot;ghcr.io/actions/actions-runner:latest&quot; in 669ms (669ms including waiting). Image size: 451400104 bytes.
-3m38s       Normal   Scheduled   pod/k3d-ephemeral-scale-set-runner-m2bv5        Successfully assigned github-actions/k3d-ephemeral-scale-set-runner-m2bv5 to k3d-github-runner-server-0
-3m37s       Normal   Pulling     pod/k3d-ephemeral-scale-set-runner-m2bv5        Pulling image &quot;ghcr.io/actions/actions-runner:latest&quot;
-3m37s       Normal   Pulled      pod/k3d-ephemeral-scale-set-runner-m2bv5        Successfully pulled image &quot;ghcr.io/actions/actions-runner:latest&quot; in 649ms (649ms including waiting). Image size: 451400104 bytes.
-3m36s       Normal   Started     pod/k3d-ephemeral-scale-set-runner-m2bv5        Container started
-3m36s       Normal   Created     pod/k3d-ephemeral-scale-set-runner-m2bv5        Container created
-6s          Normal   Killing     pod/k3d-ephemeral-scale-set-7cf98df4-listener   Stopping container listener
-5s          Normal   Scheduled   pod/github-mcp-check                            Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-4s          Normal   Started     pod/github-mcp-check                            Container started
-4s          Normal   Pulled      pod/github-mcp-check                            Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-4s          Normal   Created     pod/github-mcp-check                            Container created
-1s          Normal   Scheduled   pod/k3d-ephemeral-scale-set-7cf98df4-listener   Successfully assigned github-actions/k3d-ephemeral-scale-set-7cf98df4-listener to k3d-github-runner-server-0
-0s          Normal   Pulled      pod/k3d-ephemeral-scale-set-7cf98df4-listener   Container image &quot;ghcr.io/actions/gha-runner-scale-set-controller:0.15.1&quot; already present on machine and can be accessed by the pod
-0s          Normal   Created     pod/k3d-ephemeral-scale-set-7cf98df4-listener   Container created
-0s          Normal   Started     pod/k3d-ephemeral-scale-set-7cf98df4-listener   Container started
+LAST SEEN   TYPE     REASON              OBJECT                                    MESSAGE
+36s         Normal   Scheduled           pod/github-mcp-server-6c9db455db-8xbbl    Successfully assigned github-actions/github-mcp-server-6c9db455db-8xbbl to k3d-github-runner-server-0
+37s         Normal   SuccessfulCreate    replicaset/github-mcp-server-6c9db455db   Created pod: github-mcp-server-6c9db455db-8xbbl
+37s         Normal   ScalingReplicaSet   deployment/github-mcp-server              Scaled up replica set github-mcp-server-6c9db455db from 0 to 1
+35s         Normal   Pulling             pod/github-mcp-server-6c9db455db-8xbbl    Pulling image &quot;ghcr.io/github/github-mcp-server:latest&quot;
+14s         Normal   Pulled              pod/github-mcp-server-6c9db455db-8xbbl    Successfully pulled image &quot;ghcr.io/github/github-mcp-server:latest&quot; in 21.323s (21.323s including waiting). Image size: 18035186 bytes.
+14s         Normal   Created             pod/github-mcp-server-6c9db455db-8xbbl    Container created
+14s         Normal   Started             pod/github-mcp-server-6c9db455db-8xbbl    Container started
 
 ## Pod descriptions and recent logs
 
-### Pod: arc-gha-rs-controller-6cfbc685c5-k4ttl
-      --listener-metrics-endpoint=
-      --metrics-addr=0
-    State:          Running
-      Started:      Tue, 29 Dec 2026 15:41:21 +0200
-    Ready:          True
-    Restart Count:  0
-    Environment:
-      CONTROLLER_MANAGER_CONTAINER_IMAGE:  ghcr.io/actions/gha-runner-scale-set-controller:0.15.1
-      CONTROLLER_MANAGER_POD_NAMESPACE:    github-actions (v1:metadata.namespace)
-    Mounts:
-      /tmp from tmp (rw)
-      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-xht6x (ro)
-Conditions:
-  Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
-Volumes:
-  tmp:
-    Type:       EmptyDir (a temporary directory that shares a pod&#x27;s lifetime)
-    Medium:     
-    SizeLimit:  &lt;unset&gt;
-  kube-api-access-xht6x:
-    Type:                    Projected (a volume that contains injected data from multiple sources)
-    TokenExpirationSeconds:  3607
-    ConfigMapName:           kube-root-ca.crt
-    Optional:                false
-    DownwardAPI:             true
-QoS Class:                   BestEffort
-Node-Selectors:              &lt;none&gt;
-Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
-                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
-Events:                      &lt;none&gt;
-
---- recent logs ---
-2026-12-29T15:25:46Z	INFO	AutoscalingListener	Listener pod is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:46Z	INFO	AutoscalingListener	Cleaning up the listener proxy secret	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:46Z	INFO	AutoscalingListener	Listener proxy secret is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:46Z	INFO	AutoscalingListener	Listener role binding is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:46Z	INFO	AutoscalingListener	Listener role is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:46Z	INFO	AutoscalingListener	Cleaning up the listener service account	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:46Z	INFO	AutoscalingListener	Listener service account is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:46Z	INFO	AutoscalingListener	Waiting for resources to be deleted before removing finalizer	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Deleting resources	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Cleaning up the listener pod	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener pod is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Cleaning up the listener proxy secret	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener proxy secret is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener role binding is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener role is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Cleaning up the listener service account	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener service account is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Waiting for resources to be deleted before removing finalizer	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Deleting resources	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Cleaning up the listener pod	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener pod is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Cleaning up the listener proxy secret	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener proxy secret is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener role binding is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener role is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Cleaning up the listener service account	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Listener service account is deleted	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Removing finalizer	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:47Z	INFO	AutoscalingListener	Successfully removed finalizer after cleanup	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:48Z	INFO	AutoscalingRunnerSet	AutoscalingListener does not exist, creating autoscaling listener	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:48Z	INFO	AutoscalingRunnerSet	Creating a new AutoscalingListener resource	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;, &quot;namespace&quot;: &quot;github-actions&quot;}
-2026-12-29T15:25:48Z	INFO	AutoscalingRunnerSet	Created a new AutoscalingListener resource	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;, &quot;namespace&quot;: &quot;github-actions&quot;}
-2026-12-29T15:25:48Z	INFO	AutoscalingRunnerSet	Autoscaling runner set is up to date and ready	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:48Z	INFO	AutoscalingListener	Successfully added finalizer	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:48Z	INFO	AutoscalingListener	Creating a service account for the listener pod	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:48Z	INFO	AutoscalingListener	Creating listener service accounts	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;}
-2026-12-29T15:25:48Z	INFO	AutoscalingRunnerSet	Autoscaling runner set is up to date and ready	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:48Z	INFO	AutoscalingListener	Created listener service accounts	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;}
-2026-12-29T15:25:48Z	INFO	AutoscalingListener	Creating a role for the listener pod	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:48Z	INFO	AutoscalingListener	Creating listener role	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;, &quot;rules&quot;: [{&quot;verbs&quot;:[&quot;patch&quot;],&quot;apiGroups&quot;:[&quot;actions.github.com&quot;],&quot;resources&quot;:[&quot;ephemeralrunnersets&quot;],&quot;resourceNames&quot;:[&quot;k3d-ephemeral-scale-set&quot;]},{&quot;verbs&quot;:[&quot;get&quot;,&quot;patch&quot;],&quot;apiGroups&quot;:[&quot;actions.github.com&quot;],&quot;resources&quot;:[&quot;ephemeralrunners&quot;]},{&quot;verbs&quot;:[&quot;patch&quot;],&quot;apiGroups&quot;:[&quot;actions.github.com&quot;],&quot;resources&quot;:[&quot;ephemeralrunners/status&quot;]}]}
-2026-12-29T15:25:48Z	INFO	AutoscalingRunnerSet	Autoscaling runner set is up to date and ready	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalingrunnerset&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:49Z	INFO	AutoscalingListener	Created listener role	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;, &quot;rules&quot;: [{&quot;verbs&quot;:[&quot;patch&quot;],&quot;apiGroups&quot;:[&quot;actions.github.com&quot;],&quot;resources&quot;:[&quot;ephemeralrunnersets&quot;],&quot;resourceNames&quot;:[&quot;k3d-ephemeral-scale-set&quot;]},{&quot;verbs&quot;:[&quot;get&quot;,&quot;patch&quot;],&quot;apiGroups&quot;:[&quot;actions.github.com&quot;],&quot;resources&quot;:[&quot;ephemeralrunners&quot;]},{&quot;verbs&quot;:[&quot;patch&quot;],&quot;apiGroups&quot;:[&quot;actions.github.com&quot;],&quot;resources&quot;:[&quot;ephemeralrunners/status&quot;]}]}
-2026-12-29T15:25:49Z	INFO	AutoscalingListener	Creating a role binding for the service account and role	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}}
-2026-12-29T15:25:49Z	INFO	AutoscalingListener	Creating listener role binding	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;, &quot;role&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;, &quot;serviceAccountNamespace&quot;: &quot;github-actions&quot;, &quot;serviceAccount&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;}
-2026-12-29T15:25:50Z	INFO	AutoscalingListener	Created listener role binding	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;, &quot;role&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;, &quot;serviceAccountNamespace&quot;: &quot;github-actions&quot;, &quot;serviceAccount&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;}
-2026-12-29T15:25:50Z	INFO	AutoscalingListener	Creating listener config secret	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener-config&quot;}
-2026-12-29T15:25:50Z	INFO	AutoscalingListener	Creating listener pod	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;}
-2026-12-29T15:25:50Z	INFO	AutoscalingListener	Listener pod is not ready	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;&quot;, &quot;name&quot;: &quot;&quot;}
-2026-12-29T15:25:50Z	INFO	AutoscalingListener	Listener pod is not ready	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;}
-2026-12-29T15:25:50Z	INFO	AutoscalingListener	Listener pod is not ready	{&quot;version&quot;: &quot;0.15.1&quot;, &quot;autoscalinglistener&quot;: {&quot;name&quot;:&quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;,&quot;namespace&quot;:&quot;github-actions&quot;}, &quot;namespace&quot;: &quot;github-actions&quot;, &quot;name&quot;: &quot;k3d-ephemeral-scale-set-7cf98df4-listener&quot;}
-
-### Pod: github-mcp-server-6c9db455db-v68rh
-    Port:          8082/TCP (http)
-    Host Port:     0/TCP (http)
-    Args:
-      http
-      --port=8082
-      --toolsets=actions,repos,pull_requests,files,issues
-    State:          Running
-      Started:      Sun, 27 Dec 2026 11:49:56 +0200
+### Pod: github-mcp-server-6c9db455db-8xbbl
+      Started:      Tue, 29 Dec 2026 18:57:07 +0200
     Ready:          True
     Restart Count:  0
     Liveness:       tcp-socket :http delay=15s timeout=1s period=20s #success=1 #failure=3
@@ -216,7 +93,7 @@ Events:                      &lt;none&gt;
     Environment:
       GITHUB_PERSONAL_ACCESS_TOKEN:  &lt;set to the key &#x27;token&#x27; in secret &#x27;github-mcp-token&#x27;&gt;  Optional: false
     Mounts:
-      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-gjkwd (ro)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-n4tfg (ro)
 Conditions:
   Type                        Status
   PodReadyToStartContainers   True 
@@ -225,7 +102,7 @@ Conditions:
   ContainersReady             True 
   PodScheduled                True 
 Volumes:
-  kube-api-access-gjkwd:
+  kube-api-access-n4tfg:
     Type:                    Projected (a volume that contains injected data from multiple sources)
     TokenExpirationSeconds:  3607
     ConfigMapName:           kube-root-ca.crt
@@ -233,251 +110,34 @@ Volumes:
     DownwardAPI:             true
 QoS Class:                   BestEffort
 Node-Selectors:              &lt;none&gt;
-Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
-                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
-Events:                      &lt;none&gt;
-
---- recent logs ---
-time=2026-12-29T13:38:40.783Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:38:40.785Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:33.144Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:39:33.144Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:33.145Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:33.148Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:39:33.148Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:33.148Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:33.151Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:39:33.151Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:33.549Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:33.553Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:39:33.553Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:33.911Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:36.578Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:39:36.578Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:39:37.933Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:42:31.544Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:42:31.544Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:42:31.544Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:42:31.546Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:42:31.546Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:42:31.546Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:42:31.586Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:42:31.586Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:42:31.593Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:43:56.552Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:43:56.552Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:43:56.553Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:43:56.556Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:43:56.556Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:43:56.556Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:43:56.559Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:43:56.559Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:43:56.937Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:43:56.941Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:43:56.941Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:43:57.479Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:44:00.163Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T13:44:00.163Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T13:44:01.688Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T15:25:47.760Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T15:25:47.760Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T15:25:47.762Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T15:25:47.766Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T15:25:47.766Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T15:25:47.766Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-29T15:25:47.775Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-29T15:25:47.775Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-29T15:25:47.781Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-
-### Pod: github-runner-54bc7449d6-zbx8z
-      Finished:     Sun, 27 Dec 2026 11:50:29 +0200
-    Ready:          True
-    Restart Count:  3
-    Environment:
-      REPO_URL:        https://github.com/Danielnadav/github-action
-      RUNNER_NAME:     k3d-runner
-      ACCESS_TOKEN:    &lt;set to the key &#x27;GH_TOKEN&#x27; in secret &#x27;github-runner-secret&#x27;&gt;  Optional: false
-      RUNNER_WORKDIR:  _work
-      RUNNER_GROUP:    Default
-    Mounts:
-      /_work from runner-workdir (rw)
-      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-7jjkh (ro)
-Conditions:
-  Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
-Volumes:
-  runner-workdir:
-    Type:       EmptyDir (a temporary directory that shares a pod&#x27;s lifetime)
-    Medium:     
-    SizeLimit:  &lt;unset&gt;
-  kube-api-access-7jjkh:
-    Type:                    Projected (a volume that contains injected data from multiple sources)
-    TokenExpirationSeconds:  3607
-    ConfigMapName:           kube-root-ca.crt
-    Optional:                false
-    DownwardAPI:             true
-QoS Class:                   BestEffort
-Node-Selectors:              &lt;none&gt;
-Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
-                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
-Events:                      &lt;none&gt;
-
---- recent logs ---
-|       \____|_|\__|_| |_|\__,_|_.__/  /_/   \_\___|\__|_|\___/|_| |_|___/     |
-|                                                                              |
-|                       Self-hosted runner registration                        |
-|                                                                              |
---------------------------------------------------------------------------------
-
-# Authentication
-
-
-√ Connected to GitHub
-
-# Runner Registration
-
-
-
-
-A runner exists with the same name
-√ Successfully replaced the runner
-
-# Runner settings
-
-
-√ Settings Saved.
-
-
-√ Connected to GitHub
-
-A session for this runner already exists.
-2026-12-27 09:51:10Z: Runner connect error: Error: Conflict. Retrying until reconnected.
-
-√ Connected to GitHub
-
-2026-12-27 09:51:44Z: Runner reconnected.
-Current runner version: &#x27;2.339.1&#x27;
-2026-12-27 09:51:44Z: Listening for Jobs
-
-√ Connected to GitHub
-
-Current runner version: &#x27;2.339.1&#x27;
-2026-12-27 13:04:11Z: Listening for Jobs
-
-√ Connected to GitHub
-
-Current runner version: &#x27;2.339.1&#x27;
-2026-12-28 13:04:10Z: Listening for Jobs
-
-√ Connected to GitHub
-
-Current runner version: &#x27;2.339.1&#x27;
-2026-12-29 13:04:10Z: Listening for Jobs
-
-### Pod: intentional-failure-7cf66796cc-d2lvc
-    Container ID:  containerd://9bfefddbe4f91243e1634ffa6664d457915f536d5e9abb978773ca56ae0a164e
-    Image:         busybox:1.36
-    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
-    Port:          &lt;none&gt;
-    Host Port:     &lt;none&gt;
-    Command:
-      sh
-      -c
-      while true; do sleep 3600; done
-    State:          Running
-      Started:      Tue, 29 Dec 2026 00:52:40 +0200
-    Ready:          True
-    Restart Count:  0
-    Environment:    &lt;none&gt;
-    Mounts:
-      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-dfzqb (ro)
-Conditions:
-  Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
-Volumes:
-  kube-api-access-dfzqb:
-    Type:                    Projected (a volume that contains injected data from multiple sources)
-    TokenExpirationSeconds:  3607
-    ConfigMapName:           kube-root-ca.crt
-    Optional:                false
-    DownwardAPI:             true
-QoS Class:                   BestEffort
-Node-Selectors:              &lt;none&gt;
-Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
-                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
-Events:                      &lt;none&gt;
-
---- recent logs ---
-
-### Pod: k3d-ephemeral-scale-set-7cf98df4-listener
-    Restart Count:  0
-    Environment:
-      LISTENER_CONFIG_PATH:  /etc/gha-listener/config.json
-    Mounts:
-      /etc/gha-listener from listener-config (ro)
-      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5q8lc (ro)
-Conditions:
-  Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
-Volumes:
-  listener-config:
-    Type:        Secret (a volume populated by a Secret)
-    SecretName:  k3d-ephemeral-scale-set-7cf98df4-listener-config
-    Optional:    false
-  kube-api-access-5q8lc:
-    Type:                    Projected (a volume that contains injected data from multiple sources)
-    TokenExpirationSeconds:  3607
-    ConfigMapName:           kube-root-ca.crt
-    Optional:                false
-    DownwardAPI:             true
-QoS Class:                   BestEffort
-Node-Selectors:              kubernetes.io/os=linux
 Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
 Events:
   Type    Reason     Age   From               Message
   ----    ------     ----  ----               -------
-  Normal  Scheduled  3s    default-scheduler  Successfully assigned github-actions/k3d-ephemeral-scale-set-7cf98df4-listener to k3d-github-runner-server-0
-  Normal  Pulled     2s    kubelet            spec.containers{listener}: Container image &quot;ghcr.io/actions/gha-runner-scale-set-controller:0.15.1&quot; already present on machine and can be accessed by the pod
-  Normal  Created    2s    kubelet            spec.containers{listener}: Container created
-  Normal  Started    2s    kubelet            spec.containers{listener}: Container started
+  Normal  Scheduled  36s   default-scheduler  Successfully assigned github-actions/github-mcp-server-6c9db455db-8xbbl to k3d-github-runner-server-0
+  Normal  Pulling    35s   kubelet            spec.containers{github-mcp-server}: Pulling image &quot;ghcr.io/github/github-mcp-server:latest&quot;
+  Normal  Pulled     14s   kubelet            spec.containers{github-mcp-server}: Successfully pulled image &quot;ghcr.io/github/github-mcp-server:latest&quot; in 21.323s (21.323s including waiting). Image size: 18035186 bytes.
+  Normal  Created    14s   kubelet            spec.containers{github-mcp-server}: Container created
+  Normal  Started    14s   kubelet            spec.containers{github-mcp-server}: Container started
 
 --- recent logs ---
-time=2026-12-29T15:25:51.602Z level=INFO source=github.com/actions/scaleset@v0.5.0/client.go:1100 msg=&quot;refreshing token&quot; githubConfigUrl=https://github.com/Danielnadav/github-action
-time=2026-12-29T15:25:51.602Z level=INFO source=github.com/actions/scaleset@v0.5.0/client.go:911 msg=&quot;getting runner registration token&quot; registrationTokenURL=https://api.github.com/repos/Danielnadav/github-action/actions/runners/registration-token
-time=2026-12-29T15:25:51.965Z level=INFO source=github.com/actions/scaleset@v0.5.0/client.go:1004 msg=&quot;getting Actions tenant URL and JWT&quot; registrationURL=https://api.github.com/actions/runner-registration
-time=2026-12-29T15:25:52.798Z level=INFO source=github.com/actions/actions-runner-controller/cmd/ghalistener/main.go:129 msg=&quot;Starting listener&quot;
-time=2026-12-29T15:25:52.798Z level=INFO source=github.com/actions/actions-runner-controller/cmd/ghalistener/scaler/scaler.go:352 msg=&quot;Calculated target runner count&quot; component=worker &quot;assigned job&quot;=0 decision=1 min=1 max=5 currentRunnerCount=1
-time=2026-12-29T15:25:52.798Z level=INFO source=github.com/actions/actions-runner-controller/cmd/ghalistener/scaler/scaler.go:298 msg=Compare component=worker original=&quot;{\&quot;metadata\&quot;:{},\&quot;spec\&quot;:{\&quot;replicas\&quot;:-1,\&quot;patchID\&quot;:-1,\&quot;ephemeralRunnerSpec\&quot;:{\&quot;metadata\&quot;:{},\&quot;spec\&quot;:{\&quot;containers\&quot;:null}}},\&quot;status\&quot;:{\&quot;phase\&quot;:\&quot;\&quot;}}&quot; patch=&quot;{\&quot;metadata\&quot;:{},\&quot;spec\&quot;:{\&quot;replicas\&quot;:1,\&quot;patchID\&quot;:0,\&quot;ephemeralRunnerSpec\&quot;:{\&quot;metadata\&quot;:{},\&quot;spec\&quot;:{\&quot;containers\&quot;:null}}},\&quot;status\&quot;:{\&quot;phase\&quot;:\&quot;\&quot;}}&quot;
-time=2026-12-29T15:25:52.798Z level=INFO source=github.com/actions/actions-runner-controller/cmd/ghalistener/scaler/scaler.go:304 msg=&quot;Preparing EphemeralRunnerSet update&quot; component=worker json=&quot;{\&quot;spec\&quot;:{\&quot;patchID\&quot;:0,\&quot;replicas\&quot;:1}}&quot;
-time=2026-12-29T15:25:52.813Z level=INFO source=github.com/actions/actions-runner-controller/cmd/ghalistener/scaler/scaler.go:320 msg=&quot;Ephemeral runner set scaled.&quot; component=worker namespace=github-actions name=k3d-ephemeral-scale-set replicas=1
-time=2026-12-29T15:25:52.813Z level=INFO source=github.com/actions/scaleset@v0.5.0/listener/listener.go:145 msg=&quot;Handling initial session statistics&quot; component=listener totalAssignedJobs=0
-time=2026-12-29T15:25:52.813Z level=INFO source=github.com/actions/scaleset@v0.5.0/listener/listener.go:159 msg=&quot;Getting next message&quot; component=listener lastMessageID=0
+time=2026-12-29T16:57:07.737Z level=INFO msg=&quot;starting server&quot; version=v2.4.2 host=&quot;&quot; lockdownEnabled=false readOnly=false insidersMode=false
+time=2026-12-29T16:57:07.738Z level=WARN msg=&quot;multi-round-trip mutation tools disabled: request-state encryption key is not configured&quot; environmentVariable=GITHUB_MCP_SERVER_MRTR_STATE_KEY
+time=2026-12-29T16:57:07.822Z level=INFO msg=&quot;MCP endpoints registered&quot; baseURL=&quot;&quot;
+time=2026-12-29T16:57:07.822Z level=INFO msg=&quot;OAuth protected resource endpoints registered&quot; baseURL=&quot;&quot;
+time=2026-12-29T16:57:07.822Z level=INFO msg=&quot;HTTP server listening&quot; addr=:8082
 
-## Recommended CD fix
-The container is crashing on startup. Check application logs or adjust command/args.
-
-```yaml
-command: [&quot;sh&quot;, &quot;-c&quot;, &quot;while true; do sleep 3600; done&quot;]
-```
+## Recommended Remediation
+1. Inspect the failed workflow run logs using `get_job_logs`.
+2. Check pod events and describe output using kubectl evidence.
+3. Submit a patch via pull request fixing the misconfiguration.
 
 
 ## Result
 The deployment or workflow result is not safe to approve without fixes.
 Successfully committed and pushed code fix via GitHub API.
-PR #61 created and successfully auto-merged.
+PR #62 created and successfully auto-merged.
 
 ## OpenRouter AI assessment
 ### Severity
@@ -487,21 +147,20 @@ INFO
 SAFE
 
 ### Root Cause Analysis
-The Kubernetes cluster is operating normally. All primary deployments (arc-gha-rs-controller, github-mcp-server, github-runner) are at 1/1 ready state. The only non-Running pod is `k3d-ephemeral-scale-set-7cf98df4-listener`, which is in a transient `ContainerCreating` state — this is expected behavior during autoscaling cycle transitions (the old listener was killed 6 seconds prior, and a new one was immediately scheduled, pulled, created, and started, as confirmed by the recent event stream). The `github-runner` pod showing 3 restarts &quot;2d5h ago&quot; has been stable (1/1 Ready) for the full 2d5h since those initial restarts, indicating a successful startup sequence. The deployment named `intentional-failure` is also 1/1 Running, confirming it is not actually failing. There are **no** ImagePullBackOff, CrashLoopBackOff, OOMKilled, or FailedScheduling events in the evidence.
+The pod **github-mcp-server-6c9db455db-8xbbl** is in a healthy **Running** state with **0 restarts**. All Kubernetes events indicate successful scheduling, image pull, container creation, and startup. The application logs show the server started correctly on port 8082. No container crashes, image pull errors, or OOM kills are present, so there is no failure to remediate.
 
 ### Step-by-Step Remediation
-No remediation is required. The cluster is healthy. If desired, you can:
-1. Monitor the `k3d-ephemeral-scale-set-7cf98df4-listener` pod to confirm it reaches `1/1 Running` (expected within seconds based on recent event timing).
-2. If the listener pod fails to progress, run `kubectl -n github-actions describe pod k3d-ephemeral-scale-set-7cf98df4-listener` to inspect its events and status.
+1. **No action required** – the deployment is operating as expected.  
+2. If you suspect future issues, monitor the pod and logs regularly (`kubectl get pods`, `kubectl logs &lt;pod&gt;`).  
+3. Ensure the secret `github-mcp-token` exists and contains the `token` key if the `GITHUB_PERSONAL_ACCESS_TOKEN` environment variable is expected to be provided.
 
 ### Pod Findings &amp; Event Summary
-- **arc-gha-rs-controller-6cfbc685c5-k4ttl**: 1/1 Running, 0 restarts, age 104m. Events: `&lt;none&gt;`. Controller logs show normal cleanup of previous listener resources (deleting pods, secrets, role bindings, service accounts, removing finalizers) as part of autoscaling.
-- **github-mcp-server-6c9db455db-v68rh**: 1/1 Running, 0 restarts, age 2d5h. No issues.
-- **github-runner-54bc7449d6-zbx8z**: 1/1 Running, 3 restarts total occurring at pod creation &quot;2d5h ago&quot;, stable since. No current restart activity.
-- **intentional-failure-7cf66796cc-d2lvc**: 1/1 Running, 0 restarts, age 16h. Despite its name, the deployment is healthy.
-- **k3d-ephemeral-scale-set-7cf98df4-listener**: Transient 0/1 → 1/1 transition. Events show: old listener killed 6s ago → new listener scheduled 5s ago → image pulled, created, started immediately after. No errors.
-- **Recent cluster events**: All `Normal` type; successful image pulls for `ghcr.io/actions/actions-runner:latest` and `ghcr.io/actions/gha-runner-scale-set-controller:0.15.1`; successful scheduling to `k3d-github-runner-server-0`; no warning or failure events.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52552059146">View GitHub Actions run</a></p>
+- Pod `github-mcp-server-6c9db455db-8xbbl` is **Running**, **Ready 1/1**, **Restart Count 0**.  
+- Recent events: `Scheduled`, `Pulling`, `Pulled`, `Created`, `Started` – all marked **Normal**.  
+- Logs show successful server startup (`HTTP server listening` on `:8082`) and no error messages.  
+- No container state issues (e.g., CrashLoopBackOff, ImagePullBackOff, OOMKilled).  
+- Tolerations for `node.kubernetes.io/not-ready` and `node.kubernetes.io/unreachable` are present, allowing scheduling on the current node.</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52569096322">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
