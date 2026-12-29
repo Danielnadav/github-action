@@ -44,10 +44,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on:
-      - self-hosted
-      - macOS
-      - X64
+    runs-on: k3d-ephemeral-scale-set
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
