@@ -44,7 +44,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: k3d-ephemeral-scale-set
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
