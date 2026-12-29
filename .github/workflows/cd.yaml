@@ -106,7 +106,12 @@ jobs:
         continue-on-error: true
         run: |
           kubectl apply -n github-actions -f .github/mcp/failing-deployment.yaml
-          kubectl rollout status -n github-actions deployment/intentional-failure --timeout=15s || true
+          if ! kubectl rollout status -n github-actions deployment/intentional-failure --timeout=15s; then
+            echo "Deployment rollout failed! Initiating automated rollback..." >&2
+            kubectl rollout undo deployment/intentional-failure -n github-actions || true
+            kubectl rollout status -n github-actions deployment/intentional-failure --timeout=30s || true
+            exit 1
+          fi
 
       - name: Deploy runner
         run: |
