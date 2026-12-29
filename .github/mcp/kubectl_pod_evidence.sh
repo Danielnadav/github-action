@@ -6,6 +6,9 @@ REPORT_FILE="${1:-/tmp/pod-evidence.txt}"
 
 kubectl get pods -n "$NAMESPACE" -o wide > "$REPORT_FILE"
 
+printf '\n## Live Kubernetes Resource Utilization (Metrics)\n' >> "$REPORT_FILE"
+kubectl top pods -n "$NAMESPACE" >> "$REPORT_FILE" 2>&1 || echo "Metrics API not available" >> "$REPORT_FILE"
+
 printf '\n## Recent Cluster Events\n' >> "$REPORT_FILE"
 kubectl get events -n "$NAMESPACE" --sort-by='.metadata.creationTimestamp' | tail -n 25 >> "$REPORT_FILE" || true
 
