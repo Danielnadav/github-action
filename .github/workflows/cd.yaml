@@ -36,6 +36,7 @@ name: deploy to k3d
   push:
     branches:
       - master
+      - devops
 
 permissions:
   contents: write
