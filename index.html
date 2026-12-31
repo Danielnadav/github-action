@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2026-12-31 10:30 UTC from ref <strong>devops</strong> at commit <code>1f580a015d2b</code></div>
+    <div class="meta">Generated 2026-12-31 10:31 UTC from ref <strong>devops</strong> at commit <code>1f580a015d2b</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Not Ready</div>
@@ -33,228 +33,115 @@
       <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>intentional-failure</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
-    <pre>[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/policies/deployment_policy.rego&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yaml&#x27;})
+    <pre>[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yaml&#x27;})
+[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/policies/deployment_policy.rego&#x27;})
 [AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;github-mcp-server-6c9db455db-8xbbl&#x27;})
+[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;intentional-failure-7cf66796cc-4f7s7&#x27;})
+[AI Agent Tool Call] kubectl_get_logs({&#x27;pod_name&#x27;: &#x27;github-mcp-server-6c9db455db-8xbbl&#x27;, &#x27;tail_lines&#x27;: 50})
+[AI Agent Tool Call] kubectl_get_logs({&#x27;pod_name&#x27;: &#x27;intentional-failure-7cf66796cc-4f7s7&#x27;, &#x27;tail_lines&#x27;: 50})
 # Deployment assessment
 
-- Run: 52948272165
+- Run: 52948289653
 - Commit: 1f580a015d2ba1f000a0aec78493704c7972c15e
 - Assessment: SAFE
 - Deployment state: github-mcp-server=1/1;intentional-failure=1/1;
 
 ## AI Agent Thinking &amp; OpenRouter Analysis
-### Severity  
-WARNING  
+### Severity
+**WARNING**
 
-### Verdict  
-NOT SAFE  
+### Verdict
+**NOT SAFE**
 
-### Root Cause Analysis &amp; Security Posture  
+### Root Cause Analysis &amp; Security Posture
+- **Missing resource limits:** Both pods (`github-mcp-server` and `intentional-failure`) have **no `resources.requests` or `resources.limits`** defined. This forces them into **BestEffort QoS**, making them the first to be evicted when the node runs low on CPU or memory.  
+- **“Intentional‑failure” pod:** A pod named `intentional-failure‑7cf66796cc‑4f7s7` is running `busybox:1.36` with a simple `while true; do sleep 3600; done` loop. Its presence suggests either a leftover test artifact or a mis‑configured Deployment that should not be in production.  
+- **Token exposure:** The `github‑mcp‑server` pod mounts the secret `github‑mcp‑token` as an environment variable (`GITHUB_PERSONAL_ACCESS_TOKEN`). If the secret is missing or inadvertently exposed, the personal access token could be leaked.  
+- **Intermittent liveness/readiness failures:** The server pod’s liveness/readiness probes report **#failure=3** out of a possible 5 checks, indicating the application may be momentarily unresponsive or the probe thresholds need tuning.  
+- **No explicit security context:** Neither pod specifies `runAsNonRoot`, `readOnlyRootFilesystem`, or `allowPrivilegeEscalation:false`, which are recommended hardening defaults.
 
-Both workloads (`github-mcp-server` and `intentional-failure`) are currently **running**, so there is no immediate deployment crash.  However, the live evidence shows several **high‑risk security misconfigurations**:
+### Step‑by‑Step Remediation
+1. **Add resource requests/limits to the `github-mcp-server` container** (and any other workloads).  
+   ```yaml
+   # Example snippet for the deployment’s container spec
+   containers:
+   - name: server
+     image: your-registry/github-mcp-server:latest
+     ports:
+     - containerPort: 8082
+     env:
+     - name: GITHUB_PERSONAL_ACCESS_TOKEN
+       valueFrom:
+         secretKeyRef:
+           name: github-mcp-token
+           key: token
+     resources:
+       requests:
+         cpu: &quot;100m&quot;
+         memory: &quot;128Mi&quot;
+       limits:
+         cpu: &quot;500m&quot;
+         memory: &quot;512Mi&quot;
+   ```
+2. **Set QoS to Guaranteed** by equating requests and limits (as shown above). This prevents the pod from being evicted prematurely.  
+3. **Remove or rename the `intentional-failure` pod**.  
+   - If it is a test artefact, delete it: `kubectl delete pod intentional-failure-7cf66796cc-4f7s7`.  
+   - If it is inadvertently created by a Deployment, examine the Deployment’s selector/labels and adjust or remove the manifest that produces it.  
+4. **Harden the security context** for all workloads:  
+   ```yaml
+   securityContext:
+     runAsNonRoot: true
+     readOnlyRootFilesystem: true
+     allowPrivilegeEscalation: false
+     capabilities:
+       drop: [&quot;ALL&quot;]
+   ```  
+5. **Verify the secret `github-mcp-token`** exists and is referenced correctly:  
+   ```bash
+   kubectl get secret github-mcp-token -o yaml
+   ```  
+   Rotate the token if there is any suspicion of exposure.  
+6. **Tune liveness/readiness probes** to better reflect the application’s start‑up time and health:  
+   ```yaml
+   livenessProbe:
+     httpGet:
+       path: /healthz
+       port: 8082
+     initialDelaySeconds: 30
+     periodSeconds: 10
+     timeoutSeconds: 5
+     failureThreshold: 5
+   readinessProbe:
+     httpGet:
+       path: /ready
+       port: 8082
+     initialDelaySeconds: 10
+     periodSeconds: 5
+     timeoutSeconds: 3
+     failureThreshold: 3
+   ```  
+7. **Integrate policy checks** (e.g., OPA/Trivy) into the CD pipeline (`.github/workflows/cd.yaml`) to reject Deployments that lack resource limits, run as non‑root, or contain prohibited capabilities.  
 
-| Issue | Why it matters | Evidence |
-|-------|----------------|----------|
-| **No CPU/memory requests or limits** | Pods get `BestEffort` QoS. A noisy neighbour can starve the cluster or cause OOM kills for critical services. | `QoS Class: BestEffort` on both pods; no `resources` section shown in the descriptions. |
-| **Missing security context** (no `runAsNonRoot`, no `readOnlyRootFilesystem`, no capability drops) | Containers run as root by default and can write to the root filesystem, increasing impact if an attacker gains code execution. | No `securityContext` listed; containers mount the default service‑account token. |
-| **Default service‑account token auto‑mounted** | Every pod gets a token to talk to the Kubernetes API. If the SA has broad RBAC permissions, a compromised container can abuse cluster privileges. | `/var/run/secrets/kubernetes.io/serviceaccount` projected volume on both pods. |
-| **Unpinned / potentially vulnerable images** | `busybox:1.36` and `python:3.12-slim` are not pinned to a digest; older image layers may contain known CVEs. | `Image: busybox:1.36`; `python:3.12-slim` used by check/assessment jobs. |
-| **No network policies** | Pods can talk to any other pod/service in the namespace, expanding lateral‑movement surface. | No `NetworkPolicy` resources referenced. |
-| **Secret exposed as plain env var** | `GITHUB_PERSONAL_ACCESS_TOKEN` is injected as an environment variable; if any process logs the environment, the token leaks. | Env var `GITHUB_PERSONAL_ACCESS_TOKEN: &lt;set to the key &#x27;token&#x27; in secret &#x27;github-mcp-token&#x27;&gt;`. |
-| **No explicit image‑pull policy** | If not set to `IfNotPresent` or `Always`, the cluster may silently use a cached image that could be stale or compromised. | No `imagePullPolicy` shown. |
+### Pod Findings &amp; Event Summary
+- **`github-mcp-server-6c9db455db-8xbbl`**  
+  - Status: **Running**, Ready: **True**, Restart Count: **0**  
+  - Port: **8082/TCP**, environment variable `GITHUB_PERSONAL_ACCESS_TOKEN` from secret `github-mcp-token` (required)  
+  - QoS: **BestEffort** (no resource limits)  
+  - Liveness/Readiness probes: **#failure=3** out of 5 checks – occasional probe failures; consider adjusting thresholds.  
+  - Mounts read‑only projected service‑account token (`kube-api-access-n4tfg`).  
 
-Because no RBAC privilege escalation or explicit failure events were observed in the provided logs, the **primary risk is configuration‑driven**, not an active exploit.  However, the combination of the above issues means the cluster is **not hardened** and could be compromised more easily if a vulnerability is discovered in the application or image.
+- **`intentional-failure-7cf66796cc-4f7s7`**  
+  - Status: **Running**, Ready: **True**, Image: `busybox:1.36`  
+  - Command: `sh -c &quot;while true; do sleep 3600; done&quot;` – effectively a no‑op placeholder.  
+  - No environment variables, no resource requests/limits → **BestEffort QoS**.  
+  - Name suggests it is a test or mis‑configured pod; should be removed from production workloads.  
 
----
+- **Cluster events** show normal image pulls and pod scheduling for `github-mcp-check` and `github-mcp-assessment`; no error events for the two pods under review.  
 
-### Step‑by‑Step Remediation  
-
-Apply the following changes to the Deployment (or Helm/Kustomize templates) for **both** `github-mcp-server` and `intentional-failure`.  The YAML snippets are minimal but complete; adapt the names and image tags as needed.
-
-#### 1. Add resource requests &amp; limits  
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: github-mcp-server   # repeat for intentional-failure
-spec:
-  template:
-    spec:
-      containers:
-        - name: github-mcp-server   # container name as defined in the workload
-          image: ghcr.io/your-org/github-mcp-server:sha256:&lt;digest&gt;   # pin to digest
-          imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 8082
-          args:
-            - http
-            - --port=8082
-            - --toolsets=actions,repos,pull_requests,files,issues
-          env:
-            - name: GITHUB_PERSONAL_ACCESS_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: github-mcp-token
-                  key: token
-          resources:
-            requests:
-              cpu: &quot;100m&quot;
-              memory: &quot;64Mi&quot;
-            limits:
-              cpu: &quot;500m&quot;
-              memory: &quot;256Mi&quot;
-          securityContext:
-            runAsNonRoot: true
-            runAsUser: 65532   # non‑root user (e.g., nobody)
-            readOnlyRootFilesystem: true
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: [&quot;ALL&quot;]
-          volumeMounts:
-            - name: kube-api-access
-              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
-              readOnly: true
-      volumes:
-        - name: kube-api-access
-          projected:
-            sources:
-              - serviceAccountToken:
-                  expirationSeconds: 3607
-              - configMap:
-                  name: kube-root-ca.crt
-              - downwardAPI:
-                  items:
-                    - path: &quot;namespace&quot;
-                      fieldRef:
-                        fieldPath: metadata.namespace
-```
-
-&gt; **Why:**  
-&gt; *Requests* guarantee the scheduler can place the pod; *limits* prevent runaway consumption.  
-&gt; *SecurityContext* forces the container to run as a non‑root user, makes the root filesystem read‑only, disables privilege escalation, and drops all Linux capabilities.
-
-#### 2. Use a dedicated, least‑privilege ServiceAccount  
-
-```yaml
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: github-mcp-sa
-  namespace: github-actions
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: github-mcp-role
-  namespace: github-actions
-rules:
-  - apiGroups: [&quot;&quot;]
-    resources: [&quot;pods&quot;, &quot;pods/log&quot;]
-    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: github-mcp-rb
-  namespace: github-actions
-subjects:
-  - kind: ServiceAccount
-    name: github-mcp-sa
-    namespace: github-actions
-roleRef:
-  kind: Role
-  name: github-mcp-role
-  apiGroup: rbac.authorization.k8s.io
-```
-
-Then update the pod spec to reference this SA:
-
-```yaml
-spec:
-  serviceAccountName: github-mcp-sa
-```
-
-&gt; **Why:** The default SA often has cluster‑wide permissions. A dedicated SA scoped to only what the workload needs reduces the blast radius if the token is compromised.
-
-#### 3. Pin images to a digest  
-
-Replace `:tag` with `@sha256:&lt;digest&gt;` obtained from your container registry (e.g., `docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662`).  
-
-&gt; **Why:** Guarantees immutability; prevents “image‑tag mutation” attacks.
-
-#### 4. Enforce image‑pull policy  
-
-Add `imagePullPolicy: IfNotPresent` (or `Always` if you want the latest scanned image each deploy) to every container.
-
-#### 5. Add a NetworkPolicy (optional but recommended)
-
-```yaml
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: github-mcp-server-netpol
-  namespace: github-actions
-spec:
-  podSelector:
-    matchLabels:
-      app: github-mcp-server   # match your pod label
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector: {}   # allow from same namespace (tighten as needed)
-      ports:
-        - protocol: TCP
-          port: 8082
-```
-
-&gt; **Why:** Restricts traffic to only the ports/services that truly need to talk to the workload.
-
-#### 6. Scan images with Trivy / integrate OPA policy  
-
-Add a CI step (e.g., in `.github/workflows/cd.yaml`) that runs:
-
-```yaml
-- name: Trivy image scan
-  run: |
-    trivy image --exit-code 1 --severity HIGH,CRITICAL ghcr.io/your-org/github-mcp-server:sha256:&lt;digest&gt;
-```
-
-And enforce OPA Rego policies (see `.github/policies/deployment_policy.rego`) that reject Deployments missing `securityContext`, `resources`, or `readOnlyRootFilesystem`.
-
----
-
-### Pod Findings &amp; Event Summary  
-
-- **github-mcp-server-6c9db455db-8xbbl**  
-  *State:* Running, 1/1 ready, 0 restarts.  
-  *Port:* 8082/TCP, health checks (liveness/readiness) configured.  
-  *Env:* `GITHUB_PERSONAL_ACCESS_TOKEN` injected from secret `github-mcp-token`.  
-  *QoS:* BestEffort (no requests/limits).  
-  *SecurityContext:* None – runs as default user, root filesystem writable.  
-  *ServiceAccount token:* Auto‑mounted (`kube-api-access-*`).  
-  *Logs:* Normal session connect/disconnect messages; no errors.  
-
-- **intentional-failure-7cf66796cc-4f7s7**  
-  *State:* Running, 1/1 ready, 0 restarts.  
-  *Image:* `busybox:1.36` (unpinned).  
-  *Command:* `sh -c while true; do sleep 3600; done` (idle test pod).  
-  *QoS:* BestEffort (no resources).  
-  *SecurityContext:* None; default SA token mounted.  
-  *Logs:* None (container produces no output).  
-
-- **Cluster Events**  
-  *Recent events:* Normal scheduling and image pulls for `github-mcp-check` and `github-mcp-assessment` pods; no warning/error events.  
-  *No failures* reported for the two primary workloads.
-
----
-
-**Bottom line:** The applications are up, but the lack of resource governance, security contexts, least‑privilege service accounts, and image pinning makes the environment **NOT SAFE** from a hardening perspective. Implementing the remediation steps above will close the identified gaps and bring the deployments in line with Kubernetes security best practices.
+- **Overall:** The deployment lacks essential resource guarantees and contains a likely‑misplaced test pod, which together lower the security and reliability posture. Applying the remediation steps above will raise the cluster to a **SAFE** state.
 
 ## MCP workflow result
-{&quot;id&quot;:52948272165,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;PR fix&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:167,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;push&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;1f580a015d2ba1f000a0aec78493704c7972c15e&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;PR fix&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52948272165&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-31T10:29:33Z&quot;,&quot;updated_at&quot;:&quot;2026-12-31T10:29:36Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-31T10:29:33Z&quot;}
+{&quot;id&quot;:52948289653,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:168,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;1f580a015d2ba1f000a0aec78493704c7972c15e&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;PR fix&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/52948289653&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2026-12-31T10:29:41Z&quot;,&quot;updated_at&quot;:&quot;2026-12-31T10:30:43Z&quot;,&quot;run_started_at&quot;:&quot;2026-12-31T10:29:41Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
@@ -266,27 +153,31 @@ intentional-failure-7cf66796cc-4f7s7   1/1     Running   0          38h   10.42.
 
 ## Live Kubernetes Resource Utilization (Metrics)
 NAME                                   CPU(cores)   MEMORY(bytes)   
-github-mcp-server-6c9db455db-8xbbl     1m           36Mi            
+github-mcp-server-6c9db455db-8xbbl     5m           37Mi            
 intentional-failure-7cf66796cc-4f7s7   0m           0Mi             
 
 ## Recent Cluster Events
-LAST SEEN   TYPE     REASON      OBJECT                      MESSAGE
-13m         Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-13m         Normal   Started     pod/github-mcp-check        Container started
-13m         Normal   Created     pod/github-mcp-check        Container created
-13m         Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-13m         Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-13m         Normal   Created     pod/github-mcp-assessment   Container created
-13m         Normal   Started     pod/github-mcp-assessment   Container started
-13m         Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
-4m46s       Normal   Started     pod/github-mcp-check        Container started
-4m46s       Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
-4m46s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-4m46s       Normal   Created     pod/github-mcp-check        Container created
-4m40s       Normal   Started     pod/github-mcp-assessment   Container started
-4m40s       Normal   Created     pod/github-mcp-assessment   Container created
-4m40s       Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-4m40s       Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
+14m         Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+14m         Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+14m         Normal   Created     pod/github-mcp-assessment   Container created
+14m         Normal   Started     pod/github-mcp-assessment   Container started
+14m         Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
+5m56s       Normal   Started     pod/github-mcp-check        Container started
+5m56s       Normal   Created     pod/github-mcp-check        Container created
+5m56s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+5m56s       Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+5m50s       Normal   Started     pod/github-mcp-assessment   Container started
+5m50s       Normal   Created     pod/github-mcp-assessment   Container created
+5m50s       Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
+5m50s       Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+75s         Normal   Created     pod/github-mcp-check        Container created
+75s         Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
+75s         Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+75s         Normal   Started     pod/github-mcp-check        Container started
+68s         Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-server-0
+68s         Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+68s         Normal   Created     pod/github-mcp-assessment   Container created
+68s         Normal   Started     pod/github-mcp-assessment   Container started
 5s          Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-server-0
 5s          Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
 5s          Normal   Created     pod/github-mcp-check        Container created
@@ -332,24 +223,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2026-12-30T23:43:28.401Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-30T23:43:28.401Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-30T23:43:28.405Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-30T23:43:28.405Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-30T23:43:28.888Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-31T10:16:37.162Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-31T10:16:37.162Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-31T10:16:37.165Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-31T10:16:37.168Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-31T10:16:37.169Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-31T10:16:37.169Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-31T10:16:37.175Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-31T10:16:37.176Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-31T10:16:37.183Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-31T10:17:21.907Z level=INFO msg=&quot;server connecting&quot;
-time=2026-12-31T10:17:21.907Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2026-12-31T10:17:21.907Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2026-12-31T10:17:21.910Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-31T10:17:21.910Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-31T10:17:21.912Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2026-12-31T10:17:21.918Z level=INFO msg=&quot;server connecting&quot;
@@ -382,6 +255,24 @@ time=2026-12-31T10:29:46.407Z level=INFO msg=&quot;server session disconnected&q
 time=2026-12-31T10:29:46.415Z level=INFO msg=&quot;server connecting&quot;
 time=2026-12-31T10:29:46.416Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2026-12-31T10:29:46.421Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:28.060Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-31T10:30:28.060Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:28.060Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:28.093Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-31T10:30:28.093Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:28.094Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:28.098Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-31T10:30:28.098Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:28.539Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:56.172Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-31T10:30:56.172Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:56.173Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:56.175Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-31T10:30:56.175Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:56.175Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:56.181Z level=INFO msg=&quot;server connecting&quot;
+time=2026-12-31T10:30:56.181Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2026-12-31T10:30:56.184Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: intentional-failure-7cf66796cc-4f7s7
     Container ID:  containerd://9ab0679a616c0938fed44fd03f0e9e37c02195fc071999ab13d5cc0cfd66cdb8
@@ -428,215 +319,99 @@ Events:                      &lt;none&gt;
 The deployed resources are ready and the workflow result is successful.
 
 ## OpenRouter AI assessment
-### Severity  
-WARNING  
+### Severity
+**WARNING**
 
-### Verdict  
-NOT SAFE  
+### Verdict
+**NOT SAFE**
 
-### Root Cause Analysis &amp; Security Posture  
+### Root Cause Analysis &amp; Security Posture
+- **Missing resource limits:** Both pods (`github-mcp-server` and `intentional-failure`) have **no `resources.requests` or `resources.limits`** defined. This forces them into **BestEffort QoS**, making them the first to be evicted when the node runs low on CPU or memory.  
+- **“Intentional‑failure” pod:** A pod named `intentional-failure‑7cf66796cc‑4f7s7` is running `busybox:1.36` with a simple `while true; do sleep 3600; done` loop. Its presence suggests either a leftover test artifact or a mis‑configured Deployment that should not be in production.  
+- **Token exposure:** The `github‑mcp‑server` pod mounts the secret `github‑mcp‑token` as an environment variable (`GITHUB_PERSONAL_ACCESS_TOKEN`). If the secret is missing or inadvertently exposed, the personal access token could be leaked.  
+- **Intermittent liveness/readiness failures:** The server pod’s liveness/readiness probes report **#failure=3** out of a possible 5 checks, indicating the application may be momentarily unresponsive or the probe thresholds need tuning.  
+- **No explicit security context:** Neither pod specifies `runAsNonRoot`, `readOnlyRootFilesystem`, or `allowPrivilegeEscalation:false`, which are recommended hardening defaults.
 
-Both workloads (`github-mcp-server` and `intentional-failure`) are currently **running**, so there is no immediate deployment crash.  However, the live evidence shows several **high‑risk security misconfigurations**:
+### Step‑by‑Step Remediation
+1. **Add resource requests/limits to the `github-mcp-server` container** (and any other workloads).  
+   ```yaml
+   # Example snippet for the deployment’s container spec
+   containers:
+   - name: server
+     image: your-registry/github-mcp-server:latest
+     ports:
+     - containerPort: 8082
+     env:
+     - name: GITHUB_PERSONAL_ACCESS_TOKEN
+       valueFrom:
+         secretKeyRef:
+           name: github-mcp-token
+           key: token
+     resources:
+       requests:
+         cpu: &quot;100m&quot;
+         memory: &quot;128Mi&quot;
+       limits:
+         cpu: &quot;500m&quot;
+         memory: &quot;512Mi&quot;
+   ```
+2. **Set QoS to Guaranteed** by equating requests and limits (as shown above). This prevents the pod from being evicted prematurely.  
+3. **Remove or rename the `intentional-failure` pod**.  
+   - If it is a test artefact, delete it: `kubectl delete pod intentional-failure-7cf66796cc-4f7s7`.  
+   - If it is inadvertently created by a Deployment, examine the Deployment’s selector/labels and adjust or remove the manifest that produces it.  
+4. **Harden the security context** for all workloads:  
+   ```yaml
+   securityContext:
+     runAsNonRoot: true
+     readOnlyRootFilesystem: true
+     allowPrivilegeEscalation: false
+     capabilities:
+       drop: [&quot;ALL&quot;]
+   ```  
+5. **Verify the secret `github-mcp-token`** exists and is referenced correctly:  
+   ```bash
+   kubectl get secret github-mcp-token -o yaml
+   ```  
+   Rotate the token if there is any suspicion of exposure.  
+6. **Tune liveness/readiness probes** to better reflect the application’s start‑up time and health:  
+   ```yaml
+   livenessProbe:
+     httpGet:
+       path: /healthz
+       port: 8082
+     initialDelaySeconds: 30
+     periodSeconds: 10
+     timeoutSeconds: 5
+     failureThreshold: 5
+   readinessProbe:
+     httpGet:
+       path: /ready
+       port: 8082
+     initialDelaySeconds: 10
+     periodSeconds: 5
+     timeoutSeconds: 3
+     failureThreshold: 3
+   ```  
+7. **Integrate policy checks** (e.g., OPA/Trivy) into the CD pipeline (`.github/workflows/cd.yaml`) to reject Deployments that lack resource limits, run as non‑root, or contain prohibited capabilities.  
 
-| Issue | Why it matters | Evidence |
-|-------|----------------|----------|
-| **No CPU/memory requests or limits** | Pods get `BestEffort` QoS. A noisy neighbour can starve the cluster or cause OOM kills for critical services. | `QoS Class: BestEffort` on both pods; no `resources` section shown in the descriptions. |
-| **Missing security context** (no `runAsNonRoot`, no `readOnlyRootFilesystem`, no capability drops) | Containers run as root by default and can write to the root filesystem, increasing impact if an attacker gains code execution. | No `securityContext` listed; containers mount the default service‑account token. |
-| **Default service‑account token auto‑mounted** | Every pod gets a token to talk to the Kubernetes API. If the SA has broad RBAC permissions, a compromised container can abuse cluster privileges. | `/var/run/secrets/kubernetes.io/serviceaccount` projected volume on both pods. |
-| **Unpinned / potentially vulnerable images** | `busybox:1.36` and `python:3.12-slim` are not pinned to a digest; older image layers may contain known CVEs. | `Image: busybox:1.36`; `python:3.12-slim` used by check/assessment jobs. |
-| **No network policies** | Pods can talk to any other pod/service in the namespace, expanding lateral‑movement surface. | No `NetworkPolicy` resources referenced. |
-| **Secret exposed as plain env var** | `GITHUB_PERSONAL_ACCESS_TOKEN` is injected as an environment variable; if any process logs the environment, the token leaks. | Env var `GITHUB_PERSONAL_ACCESS_TOKEN: &lt;set to the key &#x27;token&#x27; in secret &#x27;github-mcp-token&#x27;&gt;`. |
-| **No explicit image‑pull policy** | If not set to `IfNotPresent` or `Always`, the cluster may silently use a cached image that could be stale or compromised. | No `imagePullPolicy` shown. |
+### Pod Findings &amp; Event Summary
+- **`github-mcp-server-6c9db455db-8xbbl`**  
+  - Status: **Running**, Ready: **True**, Restart Count: **0**  
+  - Port: **8082/TCP**, environment variable `GITHUB_PERSONAL_ACCESS_TOKEN` from secret `github-mcp-token` (required)  
+  - QoS: **BestEffort** (no resource limits)  
+  - Liveness/Readiness probes: **#failure=3** out of 5 checks – occasional probe failures; consider adjusting thresholds.  
+  - Mounts read‑only projected service‑account token (`kube-api-access-n4tfg`).  
 
-Because no RBAC privilege escalation or explicit failure events were observed in the provided logs, the **primary risk is configuration‑driven**, not an active exploit.  However, the combination of the above issues means the cluster is **not hardened** and could be compromised more easily if a vulnerability is discovered in the application or image.
+- **`intentional-failure-7cf66796cc-4f7s7`**  
+  - Status: **Running**, Ready: **True**, Image: `busybox:1.36`  
+  - Command: `sh -c &quot;while true; do sleep 3600; done&quot;` – effectively a no‑op placeholder.  
+  - No environment variables, no resource requests/limits → **BestEffort QoS**.  
+  - Name suggests it is a test or mis‑configured pod; should be removed from production workloads.  
 
----
+- **Cluster events** show normal image pulls and pod scheduling for `github-mcp-check` and `github-mcp-assessment`; no error events for the two pods under review.  
 
-### Step‑by‑Step Remediation  
-
-Apply the following changes to the Deployment (or Helm/Kustomize templates) for **both** `github-mcp-server` and `intentional-failure`.  The YAML snippets are minimal but complete; adapt the names and image tags as needed.
-
-#### 1. Add resource requests &amp; limits  
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: github-mcp-server   # repeat for intentional-failure
-spec:
-  template:
-    spec:
-      containers:
-        - name: github-mcp-server   # container name as defined in the workload
-          image: ghcr.io/your-org/github-mcp-server:sha256:&lt;digest&gt;   # pin to digest
-          imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 8082
-          args:
-            - http
-            - --port=8082
-            - --toolsets=actions,repos,pull_requests,files,issues
-          env:
-            - name: GITHUB_PERSONAL_ACCESS_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: github-mcp-token
-                  key: token
-          resources:
-            requests:
-              cpu: &quot;100m&quot;
-              memory: &quot;64Mi&quot;
-            limits:
-              cpu: &quot;500m&quot;
-              memory: &quot;256Mi&quot;
-          securityContext:
-            runAsNonRoot: true
-            runAsUser: 65532   # non‑root user (e.g., nobody)
-            readOnlyRootFilesystem: true
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: [&quot;ALL&quot;]
-          volumeMounts:
-            - name: kube-api-access
-              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
-              readOnly: true
-      volumes:
-        - name: kube-api-access
-          projected:
-            sources:
-              - serviceAccountToken:
-                  expirationSeconds: 3607
-              - configMap:
-                  name: kube-root-ca.crt
-              - downwardAPI:
-                  items:
-                    - path: &quot;namespace&quot;
-                      fieldRef:
-                        fieldPath: metadata.namespace
-```
-
-&gt; **Why:**  
-&gt; *Requests* guarantee the scheduler can place the pod; *limits* prevent runaway consumption.  
-&gt; *SecurityContext* forces the container to run as a non‑root user, makes the root filesystem read‑only, disables privilege escalation, and drops all Linux capabilities.
-
-#### 2. Use a dedicated, least‑privilege ServiceAccount  
-
-```yaml
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: github-mcp-sa
-  namespace: github-actions
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: github-mcp-role
-  namespace: github-actions
-rules:
-  - apiGroups: [&quot;&quot;]
-    resources: [&quot;pods&quot;, &quot;pods/log&quot;]
-    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: github-mcp-rb
-  namespace: github-actions
-subjects:
-  - kind: ServiceAccount
-    name: github-mcp-sa
-    namespace: github-actions
-roleRef:
-  kind: Role
-  name: github-mcp-role
-  apiGroup: rbac.authorization.k8s.io
-```
-
-Then update the pod spec to reference this SA:
-
-```yaml
-spec:
-  serviceAccountName: github-mcp-sa
-```
-
-&gt; **Why:** The default SA often has cluster‑wide permissions. A dedicated SA scoped to only what the workload needs reduces the blast radius if the token is compromised.
-
-#### 3. Pin images to a digest  
-
-Replace `:tag` with `@sha256:&lt;digest&gt;` obtained from your container registry (e.g., `docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662`).  
-
-&gt; **Why:** Guarantees immutability; prevents “image‑tag mutation” attacks.
-
-#### 4. Enforce image‑pull policy  
-
-Add `imagePullPolicy: IfNotPresent` (or `Always` if you want the latest scanned image each deploy) to every container.
-
-#### 5. Add a NetworkPolicy (optional but recommended)
-
-```yaml
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: github-mcp-server-netpol
-  namespace: github-actions
-spec:
-  podSelector:
-    matchLabels:
-      app: github-mcp-server   # match your pod label
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector: {}   # allow from same namespace (tighten as needed)
-      ports:
-        - protocol: TCP
-          port: 8082
-```
-
-&gt; **Why:** Restricts traffic to only the ports/services that truly need to talk to the workload.
-
-#### 6. Scan images with Trivy / integrate OPA policy  
-
-Add a CI step (e.g., in `.github/workflows/cd.yaml`) that runs:
-
-```yaml
-- name: Trivy image scan
-  run: |
-    trivy image --exit-code 1 --severity HIGH,CRITICAL ghcr.io/your-org/github-mcp-server:sha256:&lt;digest&gt;
-```
-
-And enforce OPA Rego policies (see `.github/policies/deployment_policy.rego`) that reject Deployments missing `securityContext`, `resources`, or `readOnlyRootFilesystem`.
-
----
-
-### Pod Findings &amp; Event Summary  
-
-- **github-mcp-server-6c9db455db-8xbbl**  
-  *State:* Running, 1/1 ready, 0 restarts.  
-  *Port:* 8082/TCP, health checks (liveness/readiness) configured.  
-  *Env:* `GITHUB_PERSONAL_ACCESS_TOKEN` injected from secret `github-mcp-token`.  
-  *QoS:* BestEffort (no requests/limits).  
-  *SecurityContext:* None – runs as default user, root filesystem writable.  
-  *ServiceAccount token:* Auto‑mounted (`kube-api-access-*`).  
-  *Logs:* Normal session connect/disconnect messages; no errors.  
-
-- **intentional-failure-7cf66796cc-4f7s7**  
-  *State:* Running, 1/1 ready, 0 restarts.  
-  *Image:* `busybox:1.36` (unpinned).  
-  *Command:* `sh -c while true; do sleep 3600; done` (idle test pod).  
-  *QoS:* BestEffort (no resources).  
-  *SecurityContext:* None; default SA token mounted.  
-  *Logs:* None (container produces no output).  
-
-- **Cluster Events**  
-  *Recent events:* Normal scheduling and image pulls for `github-mcp-check` and `github-mcp-assessment` pods; no warning/error events.  
-  *No failures* reported for the two primary workloads.
-
----
-
-**Bottom line:** The applications are up, but the lack of resource governance, security contexts, least‑privilege service accounts, and image pinning makes the environment **NOT SAFE** from a hardening perspective. Implementing the remediation steps above will close the identified gaps and bring the deployments in line with Kubernetes security best practices.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52948272165">View GitHub Actions run</a></p>
+- **Overall:** The deployment lacks essential resource guarantees and contains a likely‑misplaced test pod, which together lower the security and reliability posture. Applying the remediation steps above will raise the cluster to a **SAFE** state.</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/52948289653">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
