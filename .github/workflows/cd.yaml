@@ -9,9 +9,9 @@ name: deploy to k3d
         default: false
         type: boolean
       open_pr:
-        description: Create a pull request after deployment
+        description: Create a pull request after deployment or security scan findings
         required: false
-        default: false
+        default: true
         type: boolean
       pr_head:
         description: PR head branch
@@ -205,7 +205,7 @@ jobs:
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
 
       - name: Open pull request with GitHub MCP
-        if: ${{ always() && (inputs.open_pr && job.status == 'failure') }}
+        if: ${{ always() && (inputs.open_pr || job.status == 'failure') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
