@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2027-01-01 20:05 UTC from ref <strong>devops</strong> at commit <code>333680741f6e</code></div>
+    <div class="meta">Generated 2027-01-01 20:07 UTC from ref <strong>devops</strong> at commit <code>333680741f6e</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Not Ready</div>
@@ -33,106 +33,25 @@
       <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>intentional-failure</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
-    <pre>[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yaml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;README.md&#x27;})
-[AI Agent Tool Call] kubectl_get_logs({&#x27;pod_name&#x27;: &#x27;github-mcp-server-6c9db455db-8xbbl&#x27;, &#x27;tail_lines&#x27;: 100})
+    <pre>[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;github-mcp-server-6c9db455db-8xbbl&#x27;})
+[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yaml&#x27;})
+[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;cd.yaml&#x27;})
+[AI Agent Tool Call] kubectl_get_logs({&#x27;pod_name&#x27;: &#x27;intentional-failure-7cf66796cc-4f7s7&#x27;, &#x27;tail_lines&#x27;: 100})
 # Deployment assessment
 
-- Run: 53192281631
+- Run: 53192508636
 - Commit: 333680741f6e5917a48307741a9ac056ecd29321
 - Assessment: SAFE
 - Deployment state: github-mcp-server=1/1;intentional-failure=1/1;
 
 ## AI Agent Thinking &amp; OpenRouter Analysis
-Based on the comprehensive evidence provided, here is my assessment:
-
-### Severity
-**WARNING**
-
-### Verdict
-**NOT SAFE**
-
-### Root Cause Analysis
-The `github-mcp-server` pod has experienced **2 restarts with exit code 255** (both ~18 hours ago), and its logs reveal a concerning pattern: rapid, repeated &quot;server connecting&quot; → &quot;session connected&quot; → &quot;session disconnected&quot; cycles occurring every few seconds. Exit code 255 typically indicates an unhandled application error or panic. The &quot;Unknown&quot; termination reason means Kubernetes couldn&#x27;t capture a specific signal (e.g., SIGKILL, OOM), pointing to the application process itself exiting abnormally. This is not healthy behavior for a production MCP server.
-
-The `intentional-failure` deployment is, by its name and design (`while true; do sleep 3600; done` with exit code 255), a **deliberate test fixture** meant to simulate failure. Its restarts are expected and not a cluster issue.
-
-### Step-by-Step Remediation
-
-1. **Investigate the `github-mcp-server` application crash**  
-   The exit code 255 and rapid connect/disconnect loops suggest a code-level bug (e.g., nil pointer, config validation failure, or upstream API error). Add structured error logging and panic recovery in the server code.
-
-2. **Add a proper liveness/readiness probe that validates application health, not just TCP**  
-   The current probes only check TCP socket on `:http`. Replace with an HTTP health endpoint that verifies internal state (e.g., GitHub API connectivity, token validity).
-
-   ```yaml
-   # In the github-mcp-server Deployment spec:
-   livenessProbe:
-     httpGet:
-       path: /healthz
-       port: http
-     initialDelaySeconds: 15
-     periodSeconds: 20
-     failureThreshold: 3
-   readinessProbe:
-     httpGet:
-       path: /ready
-       port: http
-     initialDelaySeconds: 5
-     periodSeconds: 10
-     failureThreshold: 3
-   ```
-
-3. **Set resource limits to prevent silent OOM or CPU throttling**  
-   Current QoS is `BestEffort` (no limits/requests). Define requests/limits to stabilize scheduling and avoid eviction.
-
-   ```yaml
-   resources:
-     requests:
-       cpu: &quot;100m&quot;
-       memory: &quot;128Mi&quot;
-     limits:
-       cpu: &quot;500m&quot;
-       memory: &quot;256Mi&quot;
-   ```
-
-4. **Enable structured logging with error context**  
-   Ensure the server logs stack traces on panic and includes request IDs in every log line to correlate connect/disconnect cycles.
-
-5. **Treat `intentional-failure` as a test-only deployment**  
-   Ensure it is **not** deployed to production namespaces. Add a label/annotation to exclude it from production rollouts:
-
-   ```yaml
-   metadata:
-     labels:
-       app: intentional-failure
-       environment: test-only
-   ```
-
-### Pod Findings &amp; Event Summary
-- **github-mcp-server-6c9db455db-8xbbl**
-  - Status: `Running`, Ready: `True`, Restarts: **2** (18h ago)
-  - Last termination: **Reason=Unknown, ExitCode=255**
-  - Logs: Continuous rapid connect/disconnect loops (no error messages visible)
-  - Probes: TCP-only (`tcp-socket :http`), no application-level health check
-  - QoS: `BestEffort` (no resource requests/limits)
-  - Events: **None**
-
-- **intentional-failure-7cf66796cc-4f7s7**
-  - Status: `Running`, Ready: `True`, Restarts: **2** (18h ago)
-  - Last termination: **Reason=Unknown, ExitCode=255**
-  - Command: `sh -c &#x27;while true; do sleep 3600; done&#x27;` (test fixture)
-  - Logs: Empty (expected for sleep loop)
-  - Events: **None**
-
-- **Cluster Events**: No `FailedScheduling`, `ImagePullBackOff`, `OOMKilled`, or `CrashLoopBackOff` events for either pod. All recent events are normal pod lifecycle for unrelated `github-mcp-*` check/assessment/pr pods.
+Error executing tool kubectl_get_logs: [Errno 2] No such file or directory: &#x27;kubectl&#x27;
 
 ## Trivy Security Scan Findings
 No critical security vulnerabilities or misconfigurations detected by Trivy.
 
 ## MCP workflow result
-{&quot;id&quot;:53192281631,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;PR fix&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:189,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;push&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;333680741f6e5917a48307741a9ac056ecd29321&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;PR fix&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/53192281631&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2027-01-01T20:04:50Z&quot;,&quot;updated_at&quot;:&quot;2027-01-01T20:04:53Z&quot;,&quot;run_started_at&quot;:&quot;2027-01-01T20:04:50Z&quot;}
+{&quot;id&quot;:53192508636,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;deploy to k3d&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:190,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;workflow_dispatch&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;333680741f6e5917a48307741a9ac056ecd29321&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;PR fix&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/53192508636&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2027-01-01T20:06:39Z&quot;,&quot;updated_at&quot;:&quot;2027-01-01T20:06:44Z&quot;,&quot;run_started_at&quot;:&quot;2027-01-01T20:06:39Z&quot;}
 
 ## Failed job logs
 No failed logs reported.
@@ -144,35 +63,35 @@ intentional-failure-7cf66796cc-4f7s7   1/1     Running   2 (18h ago)   3d     10
 
 ## Live Kubernetes Resource Utilization (Metrics)
 NAME                                   CPU(cores)   MEMORY(bytes)   
-github-mcp-server-6c9db455db-8xbbl     1m           51Mi            
+github-mcp-server-6c9db455db-8xbbl     1m           54Mi            
 intentional-failure-7cf66796cc-4f7s7   0m           3Mi             
 
 ## Recent Cluster Events
-9m33s       Normal   Created     pod/github-mcp-assessment   Container created
-7m15s       Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
-7m14s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-7m13s       Normal   Started     pod/github-mcp-check        Container started
-7m13s       Normal   Created     pod/github-mcp-check        Container created
-7m8s        Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
-7m6s        Normal   Started     pod/github-mcp-assessment   Container started
-7m6s        Normal   Created     pod/github-mcp-assessment   Container created
-7m6s        Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-5m35s       Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
-5m34s       Normal   Created     pod/github-mcp-check        Container created
-5m34s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-5m33s       Normal   Started     pod/github-mcp-check        Container started
-5m29s       Normal   Started     pod/github-mcp-assessment   Container started
-5m29s       Normal   Created     pod/github-mcp-assessment   Container created
-5m29s       Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-5m29s       Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
-4m11s       Normal   Scheduled   pod/github-mcp-pr           Successfully assigned github-actions/github-mcp-pr to k3d-github-runner-agent-0
-4m10s       Normal   Pulled      pod/github-mcp-pr           Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-4m9s        Normal   Started     pod/github-mcp-pr           Container started
-4m9s        Normal   Created     pod/github-mcp-pr           Container created
-4s          Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
-3s          Normal   Started     pod/github-mcp-check        Container started
-3s          Normal   Created     pod/github-mcp-check        Container created
-3s          Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+8m56s       Normal   Started     pod/github-mcp-assessment   Container started
+7m24s       Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
+7m24s       Normal   Created     pod/github-mcp-check        Container created
+7m24s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+7m23s       Normal   Started     pod/github-mcp-check        Container started
+7m19s       Normal   Started     pod/github-mcp-assessment   Container started
+7m19s       Normal   Created     pod/github-mcp-assessment   Container created
+7m19s       Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+7m18s       Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
+6m          Normal   Scheduled   pod/github-mcp-pr           Successfully assigned github-actions/github-mcp-pr to k3d-github-runner-agent-0
+6m          Normal   Pulled      pod/github-mcp-pr           Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+5m59s       Normal   Started     pod/github-mcp-pr           Container started
+5m59s       Normal   Created     pod/github-mcp-pr           Container created
+113s        Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
+113s        Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+113s        Normal   Created     pod/github-mcp-check        Container created
+113s        Normal   Started     pod/github-mcp-check        Container started
+107s        Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
+108s        Normal   Started     pod/github-mcp-assessment   Container started
+108s        Normal   Created     pod/github-mcp-assessment   Container created
+108s        Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+5s          Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
+4s          Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+4s          Normal   Created     pod/github-mcp-check        Container created
+4s          Normal   Started     pod/github-mcp-check        Container started
 
 ## Pod descriptions and recent logs
 
@@ -214,24 +133,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2027-01-01T19:57:58.552Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:57:58.552Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:57:58.557Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T19:57:58.557Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:57:58.559Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:58:51.160Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T19:58:51.160Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:58:51.160Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:58:51.163Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T19:58:51.163Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:58:51.163Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:58:51.165Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T19:58:51.165Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:58:51.522Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:59:38.409Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T19:59:38.409Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:59:38.409Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T19:59:38.417Z level=INFO msg=&quot;server connecting&quot;
 time=2027-01-01T19:59:38.417Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2027-01-01T19:59:38.417Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2027-01-01T19:59:38.422Z level=INFO msg=&quot;server connecting&quot;
@@ -264,6 +165,24 @@ time=2027-01-01T20:05:08.516Z level=INFO msg=&quot;server session disconnected&q
 time=2027-01-01T20:05:08.521Z level=INFO msg=&quot;server connecting&quot;
 time=2027-01-01T20:05:08.521Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2027-01-01T20:05:08.524Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:05:54.808Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:05:54.808Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:05:54.809Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:05:54.811Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:05:54.812Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:05:54.812Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:05:54.814Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:05:54.814Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:05:55.240Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:06:57.571Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:06:57.571Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:06:57.571Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:06:57.574Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:06:57.574Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:06:57.575Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:06:57.581Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:06:57.581Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:06:57.585Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: intentional-failure-7cf66796cc-4f7s7
     Command:
@@ -310,89 +229,8 @@ Events:                      &lt;none&gt;
 The deployed resources are ready and the workflow result is successful.
 
 ## OpenRouter AI assessment
-Based on the comprehensive evidence provided, here is my assessment:
-
-### Severity
-**WARNING**
-
-### Verdict
-**NOT SAFE**
-
-### Root Cause Analysis
-The `github-mcp-server` pod has experienced **2 restarts with exit code 255** (both ~18 hours ago), and its logs reveal a concerning pattern: rapid, repeated &quot;server connecting&quot; → &quot;session connected&quot; → &quot;session disconnected&quot; cycles occurring every few seconds. Exit code 255 typically indicates an unhandled application error or panic. The &quot;Unknown&quot; termination reason means Kubernetes couldn&#x27;t capture a specific signal (e.g., SIGKILL, OOM), pointing to the application process itself exiting abnormally. This is not healthy behavior for a production MCP server.
-
-The `intentional-failure` deployment is, by its name and design (`while true; do sleep 3600; done` with exit code 255), a **deliberate test fixture** meant to simulate failure. Its restarts are expected and not a cluster issue.
-
-### Step-by-Step Remediation
-
-1. **Investigate the `github-mcp-server` application crash**  
-   The exit code 255 and rapid connect/disconnect loops suggest a code-level bug (e.g., nil pointer, config validation failure, or upstream API error). Add structured error logging and panic recovery in the server code.
-
-2. **Add a proper liveness/readiness probe that validates application health, not just TCP**  
-   The current probes only check TCP socket on `:http`. Replace with an HTTP health endpoint that verifies internal state (e.g., GitHub API connectivity, token validity).
-
-   ```yaml
-   # In the github-mcp-server Deployment spec:
-   livenessProbe:
-     httpGet:
-       path: /healthz
-       port: http
-     initialDelaySeconds: 15
-     periodSeconds: 20
-     failureThreshold: 3
-   readinessProbe:
-     httpGet:
-       path: /ready
-       port: http
-     initialDelaySeconds: 5
-     periodSeconds: 10
-     failureThreshold: 3
-   ```
-
-3. **Set resource limits to prevent silent OOM or CPU throttling**  
-   Current QoS is `BestEffort` (no limits/requests). Define requests/limits to stabilize scheduling and avoid eviction.
-
-   ```yaml
-   resources:
-     requests:
-       cpu: &quot;100m&quot;
-       memory: &quot;128Mi&quot;
-     limits:
-       cpu: &quot;500m&quot;
-       memory: &quot;256Mi&quot;
-   ```
-
-4. **Enable structured logging with error context**  
-   Ensure the server logs stack traces on panic and includes request IDs in every log line to correlate connect/disconnect cycles.
-
-5. **Treat `intentional-failure` as a test-only deployment**  
-   Ensure it is **not** deployed to production namespaces. Add a label/annotation to exclude it from production rollouts:
-
-   ```yaml
-   metadata:
-     labels:
-       app: intentional-failure
-       environment: test-only
-   ```
-
-### Pod Findings &amp; Event Summary
-- **github-mcp-server-6c9db455db-8xbbl**
-  - Status: `Running`, Ready: `True`, Restarts: **2** (18h ago)
-  - Last termination: **Reason=Unknown, ExitCode=255**
-  - Logs: Continuous rapid connect/disconnect loops (no error messages visible)
-  - Probes: TCP-only (`tcp-socket :http`), no application-level health check
-  - QoS: `BestEffort` (no resource requests/limits)
-  - Events: **None**
-
-- **intentional-failure-7cf66796cc-4f7s7**
-  - Status: `Running`, Ready: `True`, Restarts: **2** (18h ago)
-  - Last termination: **Reason=Unknown, ExitCode=255**
-  - Command: `sh -c &#x27;while true; do sleep 3600; done&#x27;` (test fixture)
-  - Logs: Empty (expected for sleep loop)
-  - Events: **None**
-
-- **Cluster Events**: No `FailedScheduling`, `ImagePullBackOff`, `OOMKilled`, or `CrashLoopBackOff` events for either pod. All recent events are normal pod lifecycle for unrelated `github-mcp-*` check/assessment/pr pods.</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/53192281631">View GitHub Actions run</a></p>
+Error executing tool kubectl_get_logs: [Errno 2] No such file or directory: &#x27;kubectl&#x27;</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/53192508636">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
