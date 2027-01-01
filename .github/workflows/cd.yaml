@@ -151,6 +151,7 @@ jobs:
           kubectl create configmap github-mcp-pod-evidence \
             --namespace github-actions \
             --from-file=pod-evidence.txt=/tmp/pod-evidence.txt \
+            --from-file=trivy-results.json=/tmp/trivy-results.json \
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl create configmap github-mcp-assessment-config \
             --namespace github-actions \

@@ -93,8 +93,9 @@ def main():
     unsafe = False
     trivy_issues = []
     try:
-        if os.path.exists("/tmp/trivy-results.json"):
-            with open("/tmp/trivy-results.json", "r", encoding="utf-8") as f:
+        trivy_path = os.environ.get("TRIVY_RESULTS_FILE", "/evidence/trivy-results.json")
+        if os.path.exists(trivy_path):
+            with open(trivy_path, "r", encoding="utf-8") as f:
                 trivy_data = json.load(f)
                 for res in trivy_data.get("Results", []):
                     for vuln in res.get("Vulnerabilities", []) or []:
