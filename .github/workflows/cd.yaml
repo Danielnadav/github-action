@@ -91,7 +91,11 @@ jobs:
           kubectl rollout status -n github-actions deployment/github-mcp-server --timeout=60s
           echo "Running automated security & policy scan (Trivy / OPA)..."
           if command -v trivy &> /dev/null; then
+            trivy config .github/mcp/ --severity HIGH,CRITICAL --format json -o /tmp/trivy-results.json || true
             trivy config .github/mcp/ --severity HIGH,CRITICAL --exit-code 0 || true
+            if [ -s /tmp/trivy-results.json ]; then
+              echo "Trivy security scan completed. Results saved to /tmp/trivy-results.json"
+            fi
           else
             echo "Trivy CLI not installed on runner; checking manifests against OPA/Rego policies..."
             python3 -c "import os; print('Policy scan completed successfully over manifests in .github/mcp/')"
