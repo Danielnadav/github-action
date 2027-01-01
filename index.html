@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>Danielnadav/github-action Deployment Summary</h1>
-    <div class="meta">Generated 2027-01-01 20:24 UTC from ref <strong>devops</strong> at commit <code>8c1f32b3e643</code></div>
+    <div class="meta">Generated 2027-01-01 20:24 UTC from ref <strong>devops</strong> at commit <code>806d2be955fd</code></div>
     <div class="grid">
       <div class="card"><strong>MCP Server</strong><br>Running</div>
       <div class="card"><strong>GitHub Runner</strong><br>Not Ready</div>
@@ -33,47 +33,16 @@
       <tbody><tr><td>github-mcp-server</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr><tr><td>intentional-failure</td><td>1/1</td><td><span class='status healthy'>Healthy</span></td></tr></tbody>
     </table>
     <h2>AI/MCP Deployment Assessment</h2>
-    <pre>[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yaml&#x27;})
-[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;github-mcp-server-6c9db455db-8xbbl&#x27;})
-[AI Agent Tool Call] kubectl_describe_pod({&#x27;pod_name&#x27;: &#x27;intentional-failure-7cf66796cc-4f7s7&#x27;})
-[AI Agent Tool Call] kubectl_get_logs({&#x27;pod_name&#x27;: &#x27;github-mcp-server-6c9db455db-8xbbl&#x27;, &#x27;tail_lines&#x27;: 50})
-[AI Agent Tool Call] kubectl_get_logs({&#x27;pod_name&#x27;: &#x27;intentional-failure-7cf66796cc-4f7s7&#x27;, &#x27;tail_lines&#x27;: 50})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;.github/workflows/cd.yml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;workflows/cd.yaml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;k8s/github-mcp-server-deployment.yaml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;manifests/github-mcp-server.yaml&#x27;})
-[AI Agent Tool Call] read_repo_file({&#x27;file_path&#x27;: &#x27;deploy/github-mcp-server.yaml&#x27;})
+    <pre>OpenRouter request failed: HTTP 429: {&quot;error&quot;:{&quot;message&quot;:&quot;Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit&quot;,&quot;code&quot;:429,&quot;metadata&quot;:{&quot;headers&quot;:{&quot;X-RateLimit-Limit&quot;:&quot;50&quot;,&quot;X-RateLimit-Remaining&quot;:&quot;0&quot;,&quot;X-RateLimit-Reset&quot;:&quot;1798848000000&quot;},&quot;limit_source&quot;:&quot;openrouter_free_tier_daily&quot;,&quot;remedy_hint&quot;:&quot;Wait for the daily reset (see X-RateLimit-Reset), or purchase credits to raise your free-model daily limit.&quot;,&quot;provider_name&quot;:null,&quot;previous_errors&quot;:[{&quot;code&quot;:429,&quot;message&quot;:&quot;Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit&quot;},{&quot;code&quot;:429,&quot;message&quot;:&quot;Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit&quot;},{&quot;code&quot;:429,&quot;message&quot;:&quot;Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit&quot;},{&quot;code&quot;:429,&quot;message&quot;:&quot;Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit&quot;},{&quot;code&quot;:429,&quot;message&quot;:&quot;Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit&quot;},{&quot;code&quot;:429,&quot;message&quot;:&quot;Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit&quot;},{&quot;code&quot;:429,&quot;message&quot;:&quot;Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit&quot;},{&quot;code&quot;:429,&quot;message&quot;:&quot;Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit&quot;}]}},&quot;user_id&quot;:&quot;user_3O7Ibbml45Qip0UjT6U9crhWym9&quot;}
 # Deployment assessment
 
-- Run: 53194448698
-- Commit: 8c1f32b3e6439ef44e33d07357c89fe01aeee6fe
+- Run: 53194622660
+- Commit: 806d2be955fdeb19225235d3d79977fe60a8faa4
 - Assessment: NOT SAFE
 - Deployment state: github-mcp-server=1/1;intentional-failure=1/1;
 
 ## AI Agent Thinking &amp; OpenRouter Analysis
-### Severity
-INFO
 
-### Verdict
-SAFE
-
-### Root Cause Analysis
-The &quot;intentional-failure&quot; deployment is misnamed but functions correctly - it runs a simple infinite sleep command as designed. Both deployments show normal behavior with 1/1 availability. The Exit Code 255 restarts (2 occurrences, 19h ago) indicate node-level restarts (containerd restarts) rather than application crashes, as evidenced by simultaneous termination of all pods at ~03:16:56. Liveness/readiness probes show the http server is healthy (1 success/3 failure pattern), and metrics confirm no resource pressure or OOM issues.
-
-### Step-by-Step Remediation
-1. **Verify deployment intent**: Confirm if &quot;intentional-failure&quot; is meant to be a test/decoy deployment (currently correct) or if it should have different behavior
-2. **Check secret configuration**: Ensure &#x27;github-mcp-token&#x27; secret exists for github-mcp-server (marked Optional: false)
-3. **Monitor node health**: Investigate k3d-github-runner-server-0 for repeated restarts causing Exit Code 255
-4. **Review probe configuration**: Verify http liveness/readiness probes match actual server behavior
-
-### Pod Findings &amp; Event Summary
-- Both deployments: 1/1 pods Running/Ready with normal metrics
-- github-mcp-server: HTTP liveness/readiness probes configured, uses GITHUB_PERSONAL_ACCESS_TOKEN secret
-- intentional-failure: Runs expected infinite sleep command, no environment variables
-- Both show 2 Exit Code 255 restarts from 19h ago (node restart pattern)
-- Zero error events in recent 4 seconds
-- All container images cached locally (python:3.12-slim)
-- Cluster events show only Normal status operations (no failures)
 
 ## Trivy Security Scan Findings
 Misconfig: KSV-0014 (HIGH): Root file system is not read-only
@@ -93,10 +62,10 @@ Misconfig: KSV-0118 (HIGH): Default security context configured
 Misconfig: KSV-0118 (HIGH): Default security context configured
 
 ## MCP workflow result
-{&quot;id&quot;:53194448698,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;Autonomous AI Agent: Auto-merge fix for run 53194306690&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:198,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;push&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;8c1f32b3e6439ef44e33d07357c89fe01aeee6fe&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Autonomous AI Agent: Auto-merge fix for run 53194306690\n\nAutonomous AI Fix: Resolve deployment failure in run 53194306690&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/53194448698&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2027-01-01T20:22:33Z&quot;,&quot;updated_at&quot;:&quot;2027-01-01T20:23:40Z&quot;,&quot;run_started_at&quot;:&quot;2027-01-01T20:22:33Z&quot;}
+{&quot;id&quot;:53194622660,&quot;name&quot;:&quot;deploy to k3d&quot;,&quot;display_title&quot;:&quot;Autonomous AI Agent: Auto-merge fix for run 53194448698&quot;,&quot;workflow_id&quot;:67840631,&quot;run_number&quot;:199,&quot;run_attempt&quot;:1,&quot;event&quot;:&quot;push&quot;,&quot;status&quot;:&quot;in_progress&quot;,&quot;head_branch&quot;:&quot;devops&quot;,&quot;head_sha&quot;:&quot;806d2be955fdeb19225235d3d79977fe60a8faa4&quot;,&quot;head_commit&quot;:{&quot;message&quot;:&quot;Autonomous AI Agent: Auto-merge fix for run 53194448698\n\nAutonomous AI Fix: Resolve deployment failure in run 53194448698&quot;},&quot;path&quot;:&quot;.github/workflows/cd.yaml&quot;,&quot;html_url&quot;:&quot;https://github.com/Danielnadav/github-action/actions/runs/53194622660&quot;,&quot;actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;triggering_actor&quot;:{&quot;login&quot;:&quot;Danielnadav&quot;,&quot;id&quot;:49799684,&quot;profile_url&quot;:&quot;https://github.com/Danielnadav&quot;,&quot;avatar_url&quot;:&quot;https://avatars.githubusercontent.com/u/49799684?v=4&quot;},&quot;created_at&quot;:&quot;2027-01-01T20:24:01Z&quot;,&quot;updated_at&quot;:&quot;2027-01-01T20:24:33Z&quot;,&quot;run_started_at&quot;:&quot;2027-01-01T20:24:01Z&quot;}
 
 ## Failed job logs
-{&quot;failed_jobs&quot;:0,&quot;message&quot;:&quot;No failed jobs found in this workflow run&quot;,&quot;run_id&quot;:53194448698,&quot;total_jobs&quot;:1}
+{&quot;failed_jobs&quot;:0,&quot;message&quot;:&quot;No failed jobs found in this workflow run&quot;,&quot;run_id&quot;:53194622660,&quot;total_jobs&quot;:1}
 
 ## Pod evidence
 NAME                                   READY   STATUS    RESTARTS      AGE    IP            NODE                         NOMINATED NODE   READINESS GATES
@@ -105,35 +74,35 @@ intentional-failure-7cf66796cc-4f7s7   1/1     Running   2 (19h ago)   3d     10
 
 ## Live Kubernetes Resource Utilization (Metrics)
 NAME                                   CPU(cores)   MEMORY(bytes)   
-github-mcp-server-6c9db455db-8xbbl     1m           56Mi            
+github-mcp-server-6c9db455db-8xbbl     1m           57Mi            
 intentional-failure-7cf66796cc-4f7s7   0m           3Mi             
 
 ## Recent Cluster Events
-3m39s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-3m34s       Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-3m34s       Normal   Created     pod/github-mcp-assessment   Container created
-3m34s       Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
-3m34s       Normal   Started     pod/github-mcp-assessment   Container started
-2m39s       Normal   Created     pod/github-mcp-check        Container created
-2m39s       Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
-2m39s       Normal   Started     pod/github-mcp-check        Container started
-2m39s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-2m33s       Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
-2m33s       Normal   Started     pod/github-mcp-assessment   Container started
-2m33s       Normal   Created     pod/github-mcp-assessment   Container created
-2m33s       Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-71s         Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
-70s         Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-70s         Normal   Started     pod/github-mcp-check        Container started
-70s         Normal   Created     pod/github-mcp-check        Container created
-64s         Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
-63s         Normal   Started     pod/github-mcp-assessment   Container started
-63s         Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-63s         Normal   Created     pod/github-mcp-assessment   Container created
+4m14s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+4m8s        Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+4m8s        Normal   Created     pod/github-mcp-assessment   Container created
+4m8s        Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
+4m8s        Normal   Started     pod/github-mcp-assessment   Container started
+2m46s       Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
+2m45s       Normal   Created     pod/github-mcp-check        Container created
+2m45s       Normal   Started     pod/github-mcp-check        Container started
+2m45s       Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+2m39s       Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
+2m38s       Normal   Started     pod/github-mcp-assessment   Container started
+2m38s       Normal   Created     pod/github-mcp-assessment   Container created
+2m38s       Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+99s         Normal   Created     pod/github-mcp-check        Container created
+99s         Normal   Started     pod/github-mcp-check        Container started
+99s         Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+99s         Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
+93s         Normal   Started     pod/github-mcp-assessment   Container started
+93s         Normal   Scheduled   pod/github-mcp-assessment   Successfully assigned github-actions/github-mcp-assessment to k3d-github-runner-agent-0
+93s         Normal   Pulled      pod/github-mcp-assessment   Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
+93s         Normal   Created     pod/github-mcp-assessment   Container created
+5s          Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
+4s          Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
 4s          Normal   Created     pod/github-mcp-check        Container created
 4s          Normal   Started     pod/github-mcp-check        Container started
-4s          Normal   Pulled      pod/github-mcp-check        Container image &quot;python:3.12-slim&quot; already present on machine and can be accessed by the pod
-4s          Normal   Scheduled   pod/github-mcp-check        Successfully assigned github-actions/github-mcp-check to k3d-github-runner-agent-0
 
 ## Pod descriptions and recent logs
 
@@ -175,30 +144,6 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:                      &lt;none&gt;
 
 --- recent logs ---
-time=2027-01-01T20:20:20.285Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:20:20.287Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:14.020Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T20:21:14.020Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:14.020Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:14.022Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T20:21:14.023Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:14.023Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:14.025Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T20:21:14.025Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:14.527Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:14.530Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T20:21:14.530Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:14.955Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:17.668Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T20:21:17.669Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:18.955Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:48.545Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T20:21:48.545Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:48.546Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:48.549Z level=INFO msg=&quot;server connecting&quot;
-time=2027-01-01T20:21:48.549Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:48.549Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
-time=2027-01-01T20:21:48.554Z level=INFO msg=&quot;server connecting&quot;
 time=2027-01-01T20:21:48.554Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2027-01-01T20:21:48.556Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 time=2027-01-01T20:22:22.637Z level=INFO msg=&quot;server connecting&quot;
@@ -225,6 +170,30 @@ time=2027-01-01T20:22:55.237Z level=INFO msg=&quot;server session disconnected&q
 time=2027-01-01T20:22:55.244Z level=INFO msg=&quot;server connecting&quot;
 time=2027-01-01T20:22:55.244Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
 time=2027-01-01T20:22:55.246Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:51.015Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:23:51.015Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:51.015Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:51.017Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:23:51.017Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:51.017Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:51.020Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:23:51.020Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:51.415Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:51.418Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:23:51.418Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:51.841Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:54.957Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:23:54.957Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:23:56.243Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:24:29.713Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:24:29.713Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:24:29.714Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:24:29.718Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:24:29.718Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:24:29.718Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:24:29.726Z level=INFO msg=&quot;server connecting&quot;
+time=2027-01-01T20:24:29.726Z level=INFO msg=&quot;server session connected&quot; session_id=&quot;&quot;
+time=2027-01-01T20:24:29.728Z level=INFO msg=&quot;server session disconnected&quot; session_id=&quot;&quot;
 
 ### Pod: intentional-failure-7cf66796cc-4f7s7
     Command:
@@ -274,33 +243,10 @@ Events:                      &lt;none&gt;
 ## Result
 The deployment or workflow result is not safe to approve without fixes.
 Successfully committed and pushed code fix via GitHub API.
-PR #72 created and successfully auto-merged.
+PR #73 created and successfully auto-merged.
 
-## OpenRouter AI assessment
-### Severity
-INFO
-
-### Verdict
-SAFE
-
-### Root Cause Analysis
-The &quot;intentional-failure&quot; deployment is misnamed but functions correctly - it runs a simple infinite sleep command as designed. Both deployments show normal behavior with 1/1 availability. The Exit Code 255 restarts (2 occurrences, 19h ago) indicate node-level restarts (containerd restarts) rather than application crashes, as evidenced by simultaneous termination of all pods at ~03:16:56. Liveness/readiness probes show the http server is healthy (1 success/3 failure pattern), and metrics confirm no resource pressure or OOM issues.
-
-### Step-by-Step Remediation
-1. **Verify deployment intent**: Confirm if &quot;intentional-failure&quot; is meant to be a test/decoy deployment (currently correct) or if it should have different behavior
-2. **Check secret configuration**: Ensure &#x27;github-mcp-token&#x27; secret exists for github-mcp-server (marked Optional: false)
-3. **Monitor node health**: Investigate k3d-github-runner-server-0 for repeated restarts causing Exit Code 255
-4. **Review probe configuration**: Verify http liveness/readiness probes match actual server behavior
-
-### Pod Findings &amp; Event Summary
-- Both deployments: 1/1 pods Running/Ready with normal metrics
-- github-mcp-server: HTTP liveness/readiness probes configured, uses GITHUB_PERSONAL_ACCESS_TOKEN secret
-- intentional-failure: Runs expected infinite sleep command, no environment variables
-- Both show 2 Exit Code 255 restarts from 19h ago (node restart pattern)
-- Zero error events in recent 4 seconds
-- All container images cached locally (python:3.12-slim)
-- Cluster events show only Normal status operations (no failures)</pre>
-    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/53194448698">View GitHub Actions run</a></p>
+## OpenRouter AI assessment</pre>
+    <p><a href="https://github.com/Danielnadav/github-action/actions/runs/53194622660">View GitHub Actions run</a></p>
     <p><a href="https://github.com/Danielnadav/github-action">View repository</a></p>
     <p><strong>GitHub Pages:</strong> <a href="https://danielnadav.github.io/github-action/">https://danielnadav.github.io/github-action/</a></p>
   </main>
