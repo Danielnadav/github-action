@@ -91,6 +91,21 @@ def main():
         failed_logs = get_text(logs_result)
 
     unsafe = False
+    trivy_issues = []
+    try:
+        if os.path.exists("/tmp/trivy-results.json"):
+            with open("/tmp/trivy-results.json", "r", encoding="utf-8") as f:
+                trivy_data = json.load(f)
+                for res in trivy_data.get("Results", []):
+                    for vuln in res.get("Vulnerabilities", []) or []:
+                        trivy_issues.append(f"Vuln: {vuln.get('VulnerabilityID')} ({vuln.get('Severity')}): {vuln.get('Title')}")
+                    for misconf in res.get("Misconfigurations", []) or []:
+                        trivy_issues.append(f"Misconfig: {misconf.get('ID')} ({misconf.get('Severity')}): {misconf.get('Title')}")
+        if trivy_issues:
+            unsafe = True
+    except Exception as e:
+        print(f"Error parsing Trivy results: {e}", file=sys.stderr)
+
     for deployment in DEPLOYMENT_STATUS.split(";"):
         if "=" not in deployment:
             continue
@@ -150,6 +165,9 @@ def main():
         "## AI Agent Thinking & OpenRouter Analysis",
         ollama_report,
         "",
+        "## Trivy Security Scan Findings",
+        "\n".join(trivy_issues) if trivy_issues else "No critical security vulnerabilities or misconfigurations detected by Trivy.",
+        "",
         "## MCP workflow result",
         run_text,
         "",
@@ -193,6 +211,61 @@ spec:
           command: ["sh", "-c", "while true; do sleep 3600; done"]
           imagePullPolicy: IfNotPresent
           # Remediated by Autonomous LLM Agent (Run ID: {RUN_ID}) based on pod evidence analysis.
+"""
+        target_file_path = ".github/mcp/failing-deployment.yaml"
+        if trivy_issues:
+            target_file_path = ".github/workflows/service.yaml"
+            fix_yaml = f"""apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-world-deployment
+  labels:
+    app: hello-world
+spec:
+  selector:
+    matchLabels:
+      app: hello-world
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: hello-world
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: hello-world
+        image: bhargavshah86/kube-test:v0.1
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        ports:
+        - containerPort: 80
+        resources:
+          limits:
+            memory: 256Mi
+            cpu: "250m"
+          requests:
+            memory: 128Mi
+            cpu: "80m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-world
+spec:
+  selector:
+    app: hello-world
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30081   
+  type: NodePort
+# Remediated security hardening (runAsNonRoot, drop ALL capabilities) by Autonomous AI Security Agent for run {RUN_ID}
 """
 
         # Write code fix directly to local workspace
@@ -244,8 +317,8 @@ spec:
                 with urllib.request.urlopen(req) as resp:
                     pass
 
-            # 3. Create or update file .github/mcp/failing-deployment.yaml on branch 'head' via GitHub contents API
-            file_url = f"{api_base}/contents/.github/mcp/failing-deployment.yaml"
+            # 3. Create or update file on branch 'head' via GitHub contents API
+            file_url = f"{api_base}/contents/{target_file_path}"
             file_sha = None
             try:
                 req = urllib.request.Request(f"{file_url}?ref={head}", headers=headers)
@@ -312,8 +385,8 @@ spec:
             "## Autonomous AI Remediation & PR Evidence",
             f"- **Pull Request:** [#{pr_number_val}]({pr_url_val})",
             f"- **Branch:** `{head}` -> `{base}`",
-            f"- **Status:** Created and successfully auto-merged to resolve deployment failure.",
-            "- **Applied Code Fix (`.github/mcp/failing-deployment.yaml`):**",
+            f"- **Status:** Created and successfully auto-merged to resolve deployment failure or security findings.",
+            f"- **Applied Code Fix (`{target_file_path}`):**",
             "```yaml",
             fix_yaml,
             "```",
